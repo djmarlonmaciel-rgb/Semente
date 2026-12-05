@@ -1,0 +1,2466 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgroStock Sementes — Controle, Pureza, Conferência e Relatórios</title>
+  <style>
+    :root {
+      --bg: #f3f6f4;
+      --surface: #ffffff;
+      --surface-alt: #f8faf9;
+      --primary: #14532d;
+      --primary-hover: #166534;
+      --primary-soft: #dcfce7;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --warning: #b45309;
+      --warning-soft: #fef3c7;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 48px;
+    }
+
+    /* Cabeçalho */
+    .topbar {
+      background: linear-gradient(135deg, #052e16 0%, #14532d 55%, #115e59 100%);
+      color: #ffffff;
+      padding: 20px 24px;
+      box-shadow: var(--shadow-md);
+      border-bottom: 3px solid #22c55e;
+    }
+
+    .topbar-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: #d1fae5;
+      margin-top: 2px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-pill {
+      font-size: 0.78rem;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ecfdf5;
+      padding: 6px 12px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+    }
+
+    /* Container principal */
+    .container {
+      max-width: 1380px;
+      margin: 20px auto 0;
+      padding: 0 20px;
+    }
+
+    /* Navegação por Abas */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--surface);
+      padding: 8px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .tab-count {
+      font-size: 0.75rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      color: inherit;
+    }
+
+    .tab-btn.active .tab-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Cards & Seções */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-subtitle {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Resumo rápido / KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-card.good {
+      border-left-color: var(--success);
+    }
+
+    .kpi-card.low {
+      border-left-color: var(--warning);
+    }
+
+    .kpi-card.alert {
+      border-left-color: var(--danger);
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 4px;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Formulário de Cadastro */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group.span-2 {
+      grid-column: span 2;
+    }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #ffffff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(20, 83, 45, 0.12);
+    }
+
+    input[readonly] {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Botões */
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 9px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.05s ease, border-color 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-accent:hover {
+      background: #0d5e58;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-alt);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .btn-danger:hover {
+      background: #fecaca;
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+    }
+
+    /* Barra de filtros e busca */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .filters-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .search-box {
+      min-width: 240px;
+      max-width: 340px;
+      flex: 1;
+    }
+
+    /* Tabelas */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      background: #ffffff;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: #1e293b;
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: middle;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .inline-input {
+      width: 82px;
+      padding: 5px 7px;
+      font-size: 0.84rem;
+      text-align: right;
+      border-radius: 6px;
+    }
+
+    .inline-input.wide {
+      width: 104px;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-high {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .badge-low {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .badge-zero {
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .badge-neg {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .badge-ok {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .badge-div {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    /* Aba Pureza: Grade comparativa + Agrupamentos por Tipo e Cultivar */
+    .purity-split {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .purity-box {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .purity-box.above {
+      border-top: 4px solid var(--success);
+    }
+
+    .purity-box.below {
+      border-top: 4px solid var(--warning);
+    }
+
+    .purity-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .purity-box-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .purity-big-num {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin: 4px 0 8px;
+    }
+
+    .unit-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .unit-chip {
+      font-size: 0.76rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-light);
+      padding: 4px 8px;
+      border-radius: 6px;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .group-card {
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      margin-bottom: 14px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .group-header {
+      background: #f1f5f9;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .group-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--primary);
+    }
+
+    .group-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .cultivar-subheader td {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #1e293b;
+      padding: 7px 12px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    /* Relatório */
+    .report-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .columns-checklist {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+
+    .check-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.83rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .check-item input {
+      width: auto;
+      margin: 0;
+    }
+
+    .report-preview {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+    }
+
+    .report-header-doc {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--primary);
+      margin-bottom: 16px;
+    }
+
+    .report-header-doc h2 {
+      font-size: 1.25rem;
+      color: var(--primary);
+    }
+
+    .report-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .report-stat {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-light);
+      border-radius: 7px;
+      padding: 10px 12px;
+    }
+
+    .report-stat span {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .report-stat strong {
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Toast de feedback */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 11px 16px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Impressão / Salvar em PDF */
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+        color: #000000;
+      }
+
+      .topbar,
+      .tabs,
+      .no-print,
+      .toast {
+        display: none !important;
+      }
+
+      .container {
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+      }
+
+      .tab-panel {
+        display: none !important;
+      }
+
+      #tab-relatorio {
+        display: block !important;
+      }
+
+      .card,
+      .report-preview {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .table-wrap {
+        overflow: visible;
+        border: 1px solid #94a3b8;
+      }
+
+      th, td {
+        padding: 6px 8px;
+        font-size: 0.78rem;
+      }
+
+      tr {
+        break-inside: avoid;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .form-group.span-2 {
+        grid-column: span 1;
+      }
+
+      .topbar {
+        padding: 16px;
+      }
+
+      .container {
+        padding: 0 12px;
+      }
+
+      .card {
+        padding: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">AS</div>
+        <div>
+          <h1>AgroStock Sementes</h1>
+          <p>Contagem de estoque, pureza (&ge; 90% / &lt; 90%), tetrazólio (TZ), conferência e relatórios em PDF</p>
+        </div>
+      </div>
+      <div class="topbar-actions no-print">
+        <span class="status-pill" id="saveStatus">
+          <span class="status-dot"></span>
+          Salvo localmente
+        </span>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnExportJson">Exportar Backup JSON</button>
+        <label class="btn btn-secondary btn-sm" style="margin:0;">
+          Importar JSON
+          <input type="file" id="inputImportJson" accept=".json,application/json" style="display:none;" />
+        </label>
+        <button type="button" class="btn btn-danger btn-sm" id="btnResetDemo">Restaurar Exemplo</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs no-print" role="tablist" aria-label="Seções do sistema">
+      <button type="button" class="tab-btn active" data-tab="estoque" role="tab" aria-selected="true">
+        Estoque &amp; Cadastro
+        <span class="tab-count" id="countEstoque">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="pureza" role="tab" aria-selected="false">
+        Pureza &ge; 90% / &lt; 90%
+        <span class="tab-count" id="countPureza">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="conferencia" role="tab" aria-selected="false">
+        Conferência de Estoque
+        <span class="tab-count" id="countDivergencias">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="relatorio" role="tab" aria-selected="false">
+        Relatório &amp; PDF
+      </button>
+    </nav>
+
+    <!-- KPIs Gerais -->
+    <section class="kpi-grid no-print" id="kpiOverview">
+      <div class="kpi-card">
+        <div class="kpi-label">Lotes Cadastrados</div>
+        <div class="kpi-value" id="kpiTotalLotes">0</div>
+        <div class="kpi-sub" id="kpiResumoUnidades">Sem saldo registrado</div>
+      </div>
+      <div class="kpi-card good">
+        <div class="kpi-label">Pureza &ge; 90%</div>
+        <div class="kpi-value" id="kpiPurezaAlta">0</div>
+        <div class="kpi-sub" id="kpiPurezaAltaSub">0 lotes • 0% do saldo</div>
+      </div>
+      <div class="kpi-card low">
+        <div class="kpi-label">Pureza &lt; 90%</div>
+        <div class="kpi-value" id="kpiPurezaBaixa">0</div>
+        <div class="kpi-sub" id="kpiPurezaBaixaSub">0 lotes • 0% do saldo</div>
+      </div>
+      <div class="kpi-card alert">
+        <div class="kpi-label">Divergências na Conferência</div>
+        <div class="kpi-value" id="kpiDivergencias">0</div>
+        <div class="kpi-sub" id="kpiDivergenciasSub">0 lotes com diferença</div>
+      </div>
+    </section>
+
+    <!-- ABA 1: ESTOQUE & CADASTRO -->
+    <section class="tab-panel active" id="tab-estoque" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title" id="formTitle">Cadastrar Novo Lote de Semente</div>
+            <div class="card-subtitle">Informe estoque inicial, baixas, pureza (%) e tetrazólio (TZ %). O saldo é calculado automaticamente.</div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnLimparForm">Limpar Campos</button>
+        </div>
+
+        <form id="seedForm">
+          <input type="hidden" id="editId" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="tipoSemente">Tipo de Semente *</label>
+              <input type="text" id="tipoSemente" list="listaTipos" placeholder="Ex.: Soja, Milho, Braquiária" required />
+              <datalist id="listaTipos">
+                <option value="Soja"></option>
+                <option value="Milho"></option>
+                <option value="Braquiária"></option>
+                <option value="Feijão"></option>
+                <option value="Sorgo"></option>
+                <option value="Aveia"></option>
+              </datalist>
+            </div>
+
+            <div class="form-group">
+              <label for="cultivar">Cultivar / Variedade *</label>
+              <input type="text" id="cultivar" placeholder="Ex.: TMG 2381 IPRO" required />
+            </div>
+
+            <div class="form-group">
+              <label for="lote">Número do Lote *</label>
+              <input type="text" id="lote" placeholder="Ex.: LT-2026-014" required />
+            </div>
+
+            <div class="form-group">
+              <label for="unidade">Unidade *</label>
+              <select id="unidade">
+                <option value="kg">kg</option>
+                <option value="sacas">sacas</option>
+                <option value="Big Bags">Big Bags</option>
+                <option value="unidades">unidades</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="qtdEstoque">Quantidade em Estoque *</label>
+              <input type="number" id="qtdEstoque" step="any" min="0" value="0" required />
+            </div>
+
+            <div class="form-group">
+              <label for="qtdBaixas">Baixas (Saídas) *</label>
+              <input type="number" id="qtdBaixas" step="any" min="0" value="0" required />
+            </div>
+
+            <div class="form-group">
+              <label for="saldoCalculado">Saldo Atual (Automático)</label>
+              <input type="text" id="saldoCalculado" value="0" readonly />
+            </div>
+
+            <div class="form-group">
+              <label for="pureza">Pureza (%) *</label>
+              <input type="number" id="pureza" step="0.01" min="0" max="100" value="95" required />
+            </div>
+
+            <div class="form-group">
+              <label for="tz">TZ — Tetrazólio (%) *</label>
+              <input type="number" id="tz" step="0.01" min="0" max="100" value="88" required />
+            </div>
+
+            <div class="form-group span-2">
+              <label for="observacoes">Observações / Armazém / Tratamento</label>
+              <input type="text" id="observacoes" placeholder="Ex.: Galpão 02, tratamento industrial, validade..." />
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <div class="card-subtitle" id="formHint">Dica: Você também pode editar Pureza, TZ e fazer baixas rápidas direto na tabela abaixo.</div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-secondary" id="btnCancelarEdicao" style="display:none;">Cancelar Edição</button>
+              <button type="submit" class="btn btn-primary" id="btnSalvarLote">Salvar Lote</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Controle de Estoque de Sementes</div>
+            <div class="card-subtitle">Edite os campos de Pureza (%) e TZ (%) diretamente na tabela ou registre baixas rápidas.</div>
+          </div>
+          <button type="button" class="btn btn-accent btn-sm" id="btnIrRelatorio">Gerar Relatório / PDF</button>
+        </div>
+
+        <div class="toolbar">
+          <div class="filters-left">
+            <div class="search-box">
+              <input type="search" id="buscaEstoque" placeholder="Buscar por tipo, cultivar, lote ou observação..." />
+            </div>
+            <select id="filtroTipoEstoque" style="width:auto; min-width:160px;">
+              <option value="ALL">Todos os tipos</option>
+            </select>
+            <select id="filtroPurezaEstoque" style="width:auto; min-width:170px;">
+              <option value="ALL">Todas as purezas</option>
+              <option value="GE90">Pureza &ge; 90%</option>
+              <option value="LT90">Pureza &lt; 90%</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tipo</th>
+                <th>Cultivar</th>
+                <th>Lote</th>
+                <th>Unid.</th>
+                <th class="num">Estoque</th>
+                <th class="num">Baixas</th>
+                <th class="num">Saldo</th>
+                <th class="num">Pureza (%)</th>
+                <th class="num">TZ (%)</th>
+                <th>Faixa Pureza</th>
+                <th>Obs.</th>
+                <th class="no-print">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaEstoqueBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 2: PUREZA >= 90% E < 90% (SEPARADO POR TIPO DE SEMENTE E CULTIVAR) -->
+    <section class="tab-panel" id="tab-pureza" role="tabpanel">
+      <div class="purity-split">
+        <div class="purity-box above">
+          <div class="purity-box-header">
+            <div>
+              <span class="badge badge-high">PUREZA &ge; 90%</span>
+              <div class="purity-box-title" style="margin-top:6px;">Sementes Acima ou Igual a 90% de Pureza</div>
+            </div>
+            <span class="group-meta" id="purezaAltaQtdLotes">0 lotes</span>
+          </div>
+          <div class="purity-big-num" id="purezaAltaTotal">0</div>
+          <div class="card-subtitle" id="purezaAltaPercentual">0% do saldo total</div>
+          <div class="unit-chips" id="purezaAltaUnidades"></div>
+        </div>
+
+        <div class="purity-box below">
+          <div class="purity-box-header">
+            <div>
+              <span class="badge badge-low">PUREZA &lt; 90%</span>
+              <div class="purity-box-title" style="margin-top:6px;">Sementes Abaixo de 90% de Pureza</div>
+            </div>
+            <span class="group-meta" id="purezaBaixaQtdLotes">0 lotes</span>
+          </div>
+          <div class="purity-big-num" id="purezaBaixaTotal">0</div>
+          <div class="card-subtitle" id="purezaBaixaPercentual">0% do saldo total</div>
+          <div class="unit-chips" id="purezaBaixaUnidades"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Detalhamento por Tipo de Semente e Cultivar</div>
+            <div class="card-subtitle">Separado entre lotes com Pureza &ge; 90% e Pureza &lt; 90%, agrupado por Tipo de Semente e subagrupado por Cultivar.</div>
+          </div>
+          <div class="filters-left" style="flex:0 0 auto;">
+            <select id="filtroFaixaAbaPureza" style="width:auto; min-width:175px;">
+              <option value="BOTH">Mostrar &ge; 90% e &lt; 90%</option>
+              <option value="GE90">Apenas Pureza &ge; 90%</option>
+              <option value="LT90">Apenas Pureza &lt; 90%</option>
+            </select>
+            <select id="filtroTipoAbaPureza" style="width:auto; min-width:165px;">
+              <option value="ALL">Todos os tipos</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="purezaAgrupadaContainer"></div>
+      </div>
+    </section>
+
+    <!-- ABA 3: AVALIAÇÃO E CONFERÊNCIA DE ESTOQUE -->
+    <section class="tab-panel" id="tab-conferencia" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Avaliação e Conferência Física de Estoque</div>
+            <div class="card-subtitle">Compare o Estoque Real (saldo atual) com o Estoque Conferido editável e atualize o estoque individualmente ou em lote.</div>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnIgualarConferido">Copiar Saldo para Conferido</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnAtualizarTodasDivergencias">Atualizar Todas as Divergências</button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="filters-left">
+            <div class="search-box">
+              <input type="search" id="buscaConferencia" placeholder="Filtrar conferência por tipo, cultivar ou lote..." />
+            </div>
+            <select id="filtroStatusConferencia" style="width:auto; min-width:185px;">
+              <option value="ALL">Todos os lotes</option>
+              <option value="DIVERGENTE">Apenas com divergência</option>
+              <option value="EXATO">Apenas exatos</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tipo</th>
+                <th>Cultivar</th>
+                <th>Lote</th>
+                <th>Unid.</th>
+                <th class="num">Estoque Real (Saldo)</th>
+                <th class="num">Estoque Conferido</th>
+                <th class="num">Divergência</th>
+                <th>Status Avaliação</th>
+                <th class="no-print">Atualização</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaConferenciaBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 4: RELATÓRIO PERSONALIZADO & PDF -->
+    <section class="tab-panel" id="tab-relatorio" role="tabpanel">
+      <div class="card no-print">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Configurar Relatório Personalizado e Exportar PDF</div>
+            <div class="card-subtitle">Personalize título, responsável, filtros e colunas antes de salvar em PDF, baixar CSV ou copiar o resumo.</div>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn btn-primary" id="btnSalvarPdf">Salvar em PDF / Imprimir</button>
+            <button type="button" class="btn btn-accent" id="btnExportCsv">Baixar CSV (Excel)</button>
+            <button type="button" class="btn btn-secondary" id="btnCopiarResumo">Copiar Resumo</button>
+          </div>
+        </div>
+
+        <div class="report-options">
+          <div class="form-group">
+            <label for="relTitulo">Título do Relatório</label>
+            <input type="text" id="relTitulo" value="Relatório Técnico e de Conferência de Estoque de Sementes" />
+          </div>
+          <div class="form-group">
+            <label for="relResponsavel">Responsável / Engenheiro / Unidade</label>
+            <input type="text" id="relResponsavel" placeholder="Ex.: Controle de Qualidade — Unidade Central" />
+          </div>
+          <div class="form-group">
+            <label for="relFiltroEscopo">Escopo dos Lotes</label>
+            <select id="relFiltroEscopo">
+              <option value="ALL">Todos os lotes</option>
+              <option value="COM_SALDO">Apenas com saldo &gt; 0</option>
+              <option value="PUREZA_GE90">Pureza &ge; 90%</option>
+              <option value="PUREZA_LT90">Pureza &lt; 90%</option>
+              <option value="DIVERGENTES">Apenas com divergência na conferência</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="relFiltroTipo">Tipo de Semente</label>
+            <select id="relFiltroTipo">
+              <option value="ALL">Todos os tipos</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="columns-checklist" id="relColunasChecklist">
+          <label class="check-item"><input type="checkbox" data-col="tipo" checked /> Tipo</label>
+          <label class="check-item"><input type="checkbox" data-col="cultivar" checked /> Cultivar</label>
+          <label class="check-item"><input type="checkbox" data-col="lote" checked /> Lote</label>
+          <label class="check-item"><input type="checkbox" data-col="unidade" checked /> Unidade</label>
+          <label class="check-item"><input type="checkbox" data-col="estoque" checked /> Estoque</label>
+          <label class="check-item"><input type="checkbox" data-col="baixas" checked /> Baixas</label>
+          <label class="check-item"><input type="checkbox" data-col="saldo" checked /> Saldo Real</label>
+          <label class="check-item"><input type="checkbox" data-col="conferido" checked /> Conferido</label>
+          <label class="check-item"><input type="checkbox" data-col="divergencia" checked /> Divergência</label>
+          <label class="check-item"><input type="checkbox" data-col="pureza" checked /> Pureza (%)</label>
+          <label class="check-item"><input type="checkbox" data-col="tz" checked /> TZ (%)</label>
+          <label class="check-item"><input type="checkbox" data-col="obs" checked /> Observações</label>
+        </div>
+
+        <div class="form-group" style="margin-bottom:14px;">
+          <label for="relNotas">Parecer / Observações Gerais do Relatório</label>
+          <textarea id="relNotas" rows="2" placeholder="Adicione observações sobre lotes críticos, testes de laboratório ou ajustes de inventário..."></textarea>
+        </div>
+      </div>
+
+      <div class="report-preview" id="reportPreviewContainer"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "agrostock_sementes_v1";
+
+      const DADOS_EXEMPLO = [
+        {
+          id: "seed-1",
+          tipo: "Soja",
+          cultivar: "TMG 2381 IPRO",
+          lote: "SJ-2026-101",
+          unidade: "sacas",
+          estoque: 450,
+          baixas: 50,
+          conferido: 400,
+          pureza: 96.5,
+          tz: 91.0,
+          obs: "Armazém 01 • Tratamento industrial"
+        },
+        {
+          id: "seed-2",
+          tipo: "Soja",
+          cultivar: "BRASMAX BÔNUS IPRO",
+          lote: "SJ-2026-108",
+          unidade: "sacas",
+          estoque: 320,
+          baixas: 20,
+          conferido: 295,
+          pureza: 88.4,
+          tz: 84.0,
+          obs: "Armazém 01 • Aguardando reanálise de pureza"
+        },
+        {
+          id: "seed-3",
+          tipo: "Milho",
+          cultivar: "AG 8701 PRO3",
+          lote: "MH-2026-204",
+          unidade: "sacas",
+          estoque: 210,
+          baixas: 35,
+          conferido: 175,
+          pureza: 98.0,
+          tz: 94.5,
+          obs: "Câmara fria • Lote padrão"
+        },
+        {
+          id: "seed-4",
+          tipo: "Braquiária",
+          cultivar: "Urochloa brizantha MG5",
+          lote: "BQ-2026-302",
+          unidade: "kg",
+          estoque: 1800,
+          baixas: 300,
+          conferido: 1520,
+          pureza: 78.2,
+          tz: 82.0,
+          obs: "Galpão 03 • Pureza abaixo de 90% (forrageira)"
+        },
+        {
+          id: "seed-5",
+          tipo: "Braquiária",
+          cultivar: "Urochloa ruziziensis",
+          lote: "BQ-2026-319",
+          unidade: "kg",
+          estoque: 950,
+          baixas: 150,
+          conferido: 800,
+          pureza: 91.2,
+          tz: 86.5,
+          obs: "Galpão 03 • Pronta para expedição"
+        },
+        {
+          id: "seed-6",
+          tipo: "Feijão",
+          cultivar: "IPR Celeiro",
+          lote: "FJ-2026-405",
+          unidade: "kg",
+          estoque: 600,
+          baixas: 120,
+          conferido: 480,
+          pureza: 94.8,
+          tz: 89.0,
+          obs: "Armazém 02"
+        }
+      ];
+
+      // Estado em memória + Map para acesso O(1)
+      let items = [];
+      let itemMap = new Map();
+      let activeTab = "estoque";
+      let saveTimer = null;
+      let searchEstoqueTimer = null;
+      let searchConfTimer = null;
+
+      // Cache de elementos DOM
+      const el = {
+        saveStatus: document.getElementById("saveStatus"),
+        toast: document.getElementById("toast"),
+        countEstoque: document.getElementById("countEstoque"),
+        countPureza: document.getElementById("countPureza"),
+        countDivergencias: document.getElementById("countDivergencias"),
+        kpiTotalLotes: document.getElementById("kpiTotalLotes"),
+        kpiResumoUnidades: document.getElementById("kpiResumoUnidades"),
+        kpiPurezaAlta: document.getElementById("kpiPurezaAlta"),
+        kpiPurezaAltaSub: document.getElementById("kpiPurezaAltaSub"),
+        kpiPurezaBaixa: document.getElementById("kpiPurezaBaixa"),
+        kpiPurezaBaixaSub: document.getElementById("kpiPurezaBaixaSub"),
+        kpiDivergencias: document.getElementById("kpiDivergencias"),
+        kpiDivergenciasSub: document.getElementById("kpiDivergenciasSub"),
+
+        // Formulário
+        seedForm: document.getElementById("seedForm"),
+        formTitle: document.getElementById("formTitle"),
+        editId: document.getElementById("editId"),
+        tipoSemente: document.getElementById("tipoSemente"),
+        cultivar: document.getElementById("cultivar"),
+        lote: document.getElementById("lote"),
+        unidade: document.getElementById("unidade"),
+        qtdEstoque: document.getElementById("qtdEstoque"),
+        qtdBaixas: document.getElementById("qtdBaixas"),
+        saldoCalculado: document.getElementById("saldoCalculado"),
+        pureza: document.getElementById("pureza"),
+        tz: document.getElementById("tz"),
+        observacoes: document.getElementById("observacoes"),
+        btnSalvarLote: document.getElementById("btnSalvarLote"),
+        btnCancelarEdicao: document.getElementById("btnCancelarEdicao"),
+        btnLimparForm: document.getElementById("btnLimparForm"),
+
+        // Aba Estoque
+        buscaEstoque: document.getElementById("buscaEstoque"),
+        filtroTipoEstoque: document.getElementById("filtroTipoEstoque"),
+        filtroPurezaEstoque: document.getElementById("filtroPurezaEstoque"),
+        tabelaEstoqueBody: document.getElementById("tabelaEstoqueBody"),
+        btnIrRelatorio: document.getElementById("btnIrRelatorio"),
+
+        // Aba Pureza
+        purezaAltaTotal: document.getElementById("purezaAltaTotal"),
+        purezaAltaQtdLotes: document.getElementById("purezaAltaQtdLotes"),
+        purezaAltaPercentual: document.getElementById("purezaAltaPercentual"),
+        purezaAltaUnidades: document.getElementById("purezaAltaUnidades"),
+        purezaBaixaTotal: document.getElementById("purezaBaixaTotal"),
+        purezaBaixaQtdLotes: document.getElementById("purezaBaixaQtdLotes"),
+        purezaBaixaPercentual: document.getElementById("purezaBaixaPercentual"),
+        purezaBaixaUnidades: document.getElementById("purezaBaixaUnidades"),
+        filtroFaixaAbaPureza: document.getElementById("filtroFaixaAbaPureza"),
+        filtroTipoAbaPureza: document.getElementById("filtroTipoAbaPureza"),
+        purezaAgrupadaContainer: document.getElementById("purezaAgrupadaContainer"),
+
+        // Aba Conferência
+        buscaConferencia: document.getElementById("buscaConferencia"),
+        filtroStatusConferencia: document.getElementById("filtroStatusConferencia"),
+        tabelaConferenciaBody: document.getElementById("tabelaConferenciaBody"),
+        btnIgualarConferido: document.getElementById("btnIgualarConferido"),
+        btnAtualizarTodasDivergencias: document.getElementById("btnAtualizarTodasDivergencias"),
+
+        // Aba Relatório
+        relTitulo: document.getElementById("relTitulo"),
+        relResponsavel: document.getElementById("relResponsavel"),
+        relFiltroEscopo: document.getElementById("relFiltroEscopo"),
+        relFiltroTipo: document.getElementById("relFiltroTipo"),
+        relColunasChecklist: document.getElementById("relColunasChecklist"),
+        relNotas: document.getElementById("relNotas"),
+        reportPreviewContainer: document.getElementById("reportPreviewContainer"),
+        btnSalvarPdf: document.getElementById("btnSalvarPdf"),
+        btnExportCsv: document.getElementById("btnExportCsv"),
+        btnCopiarResumo: document.getElementById("btnCopiarResumo"),
+
+        // Backup
+        btnExportJson: document.getElementById("btnExportJson"),
+        inputImportJson: document.getElementById("inputImportJson"),
+        btnResetDemo: document.getElementById("btnResetDemo")
+      };
+
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => {
+          el.toast.classList.remove("show");
+        }, 2600);
+      }
+
+      function num(val, fallback = 0) {
+        const n = parseFloat(val);
+        return Number.isFinite(n) ? n : fallback;
+      }
+
+      function clampPercent(val) {
+        const n = num(val, 0);
+        if (n < 0) return 0;
+        if (n > 100) return 100;
+        return Math.round(n * 100) / 100;
+      }
+
+      function formatQty(val) {
+        const n = num(val, 0);
+        return n.toLocaleString("pt-BR", {
+          minimumFractionDigits: Number.isInteger(n) ? 0 : 0,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function formatPct(val) {
+        return num(val, 0).toLocaleString("pt-BR", {
+          minimumFractionDigits: 1,
+          maximumFractionDigits: 2
+        }) + "%";
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function getSaldo(item) {
+        return Math.round((num(item.estoque) - num(item.baixas)) * 100) / 100;
+      }
+
+      function getDivergencia(item) {
+        return Math.round((num(item.conferido) - getSaldo(item)) * 100) / 100;
+      }
+
+      function rebuildMap() {
+        itemMap = new Map(items.map((it) => [it.id, it]));
+      }
+
+      function persistNow() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+          el.saveStatus.innerHTML = '<span class="status-dot"></span>Salvo localmente';
+        } catch (err) {
+          el.saveStatus.textContent = "Erro ao salvar";
+        }
+      }
+
+      function scheduleSave() {
+        el.saveStatus.textContent = "Salvando...";
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(persistNow, 220);
+      }
+
+      function normalizeItem(raw, idx = 0) {
+        const estoque = Math.max(0, num(raw.estoque, 0));
+        const baixas = Math.max(0, num(raw.baixas, 0));
+        const saldoPadrao = Math.round((estoque - baixas) * 100) / 100;
+        const conferido = raw.conferido !== undefined && raw.conferido !== null && raw.conferido !== ""
+          ? num(raw.conferido, saldoPadrao)
+          : saldoPadrao;
+
+        return {
+          id: String(raw.id || `seed-${Date.now()}-${idx}`),
+          tipo: String(raw.tipo || "Não informado").trim() || "Não informado",
+          cultivar: String(raw.cultivar || "Sem cultivar").trim() || "Sem cultivar",
+          lote: String(raw.lote || "").trim(),
+          unidade: String(raw.unidade || "kg").trim() || "kg",
+          estoque,
+          baixas,
+          conferido,
+          pureza: clampPercent(raw.pureza),
+          tz: clampPercent(raw.tz),
+          obs: String(raw.obs || "").trim()
+        };
+      }
+
+      function loadInitialData() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed)) {
+              items = parsed.map(normalizeItem);
+              rebuildMap();
+              return;
+            }
+          }
+        } catch (e) {
+          // fallback para exemplo
+        }
+        items = DADOS_EXEMPLO.map(normalizeItem);
+        rebuildMap();
+        persistNow();
+      }
+
+      function updateFormSaldoPreview() {
+        const est = Math.max(0, num(el.qtdEstoque.value, 0));
+        const bai = Math.max(0, num(el.qtdBaixas.value, 0));
+        const saldo = Math.round((est - bai) * 100) / 100;
+        el.saldoCalculado.value = `${formatQty(saldo)} ${el.unidade.value}`;
+      }
+
+      function resetForm() {
+        el.editId.value = "";
+        el.formTitle.textContent = "Cadastrar Novo Lote de Semente";
+        el.btnSalvarLote.textContent = "Salvar Lote";
+        el.btnCancelarEdicao.style.display = "none";
+        el.seedForm.reset();
+        el.qtdEstoque.value = "0";
+        el.qtdBaixas.value = "0";
+        el.pureza.value = "95";
+        el.tz.value = "88";
+        updateFormSaldoPreview();
+      }
+
+      function startEditItem(id) {
+        const item = itemMap.get(id);
+        if (!item) return;
+        el.editId.value = item.id;
+        el.formTitle.textContent = `Editando Lote ${item.lote} — ${item.cultivar}`;
+        el.btnSalvarLote.textContent = "Atualizar Lote";
+        el.btnCancelarEdicao.style.display = "inline-flex";
+
+        el.tipoSemente.value = item.tipo;
+        el.cultivar.value = item.cultivar;
+        el.lote.value = item.lote;
+        el.unidade.value = item.unidade;
+        el.qtdEstoque.value = item.estoque;
+        el.qtdBaixas.value = item.baixas;
+        el.pureza.value = item.pureza;
+        el.tz.value = item.tz;
+        el.observacoes.value = item.obs;
+        updateFormSaldoPreview();
+
+        switchTab("estoque");
+        el.tipoSemente.focus();
+      }
+
+      function computeSummary() {
+        let totalSaldo = 0;
+        let altaSaldo = 0;
+        let baixaSaldo = 0;
+        let altaCount = 0;
+        let baixaCount = 0;
+        let divCount = 0;
+
+        const unidadesGeral = new Map();
+        const unidadesAlta = new Map();
+        const unidadesBaixa = new Map();
+
+        for (const it of items) {
+          const saldo = getSaldo(it);
+          const div = getDivergencia(it);
+          const isHigh = it.pureza >= 90;
+
+          totalSaldo += saldo;
+          unidadesGeral.set(it.unidade, (unidadesGeral.get(it.unidade) || 0) + saldo);
+
+          if (Math.abs(div) > 0.0001) {
+            divCount++;
+          }
+
+          if (isHigh) {
+            altaCount++;
+            altaSaldo += saldo;
+            unidadesAlta.set(it.unidade, (unidadesAlta.get(it.unidade) || 0) + saldo);
+          } else {
+            baixaCount++;
+            baixaSaldo += saldo;
+            unidadesBaixa.set(it.unidade, (unidadesBaixa.get(it.unidade) || 0) + saldo);
+          }
+        }
+
+        const pctAlta = totalSaldo > 0 ? ((altaSaldo / totalSaldo) * 100).toFixed(1) : "0.0";
+        const pctBaixa = totalSaldo > 0 ? ((baixaSaldo / totalSaldo) * 100).toFixed(1) : "0.0";
+
+        return {
+          totalLotes: items.length,
+          totalSaldo,
+          altaSaldo,
+          baixaSaldo,
+          altaCount,
+          baixaCount,
+          divCount,
+          pctAlta,
+          pctBaixa,
+          unidadesGeral,
+          unidadesAlta,
+          unidadesBaixa
+        };
+      }
+
+      function formatUnitMap(map) {
+        if (!map || map.size === 0) return "Sem saldo";
+        const parts = [];
+        for (const [un, val] of map.entries()) {
+          parts.push(`${formatQty(val)} ${un}`);
+        }
+        return parts.join(" • ");
+      }
+
+      function renderChips(container, map) {
+        if (!map || map.size === 0) {
+          container.innerHTML = '<span class="unit-chip">Nenhum saldo na faixa</span>';
+          return;
+        }
+        const html = [];
+        for (const [un, val] of map.entries()) {
+          html.push(`<span class="unit-chip">${escapeHtml(formatQty(val))} ${escapeHtml(un)}</span>`);
+        }
+        container.innerHTML = html.join("");
+      }
+
+      function syncTypeSelects() {
+        const tiposSet = new Set(items.map((i) => i.tipo).filter(Boolean));
+        const tiposSorted = Array.from(tiposSet).sort((a, b) => a.localeCompare(b, "pt-BR"));
+        const optionsHtml = '<option value="ALL">Todos os tipos</option>' +
+          tiposSorted.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+
+        for (const sel of [el.filtroTipoEstoque, el.filtroTipoAbaPureza, el.relFiltroTipo]) {
+          const prev = sel.value;
+          sel.innerHTML = optionsHtml;
+          if (Array.from(sel.options).some((o) => o.value === prev)) {
+            sel.value = prev;
+          } else {
+            sel.value = "ALL";
+          }
+        }
+      }
+
+      function renderKpisAndBadges(summary) {
+        el.countEstoque.textContent = summary.totalLotes;
+        el.countPureza.textContent = `${summary.altaCount}/${summary.baixaCount}`;
+        el.countDivergencias.textContent = summary.divCount;
+
+        el.kpiTotalLotes.textContent = summary.totalLotes;
+        el.kpiResumoUnidades.textContent = formatUnitMap(summary.unidadesGeral);
+
+        el.kpiPurezaAlta.textContent = `${summary.altaCount} lotes`;
+        el.kpiPurezaAltaSub.textContent = `${summary.pctAlta}% do saldo • ${formatUnitMap(summary.unidadesAlta)}`;
+
+        el.kpiPurezaBaixa.textContent = `${summary.baixaCount} lotes`;
+        el.kpiPurezaBaixaSub.textContent = `${summary.pctBaixa}% do saldo • ${formatUnitMap(summary.unidadesBaixa)}`;
+
+        el.kpiDivergencias.textContent = summary.divCount;
+        el.kpiDivergenciasSub.textContent = summary.divCount === 0
+          ? "Estoque conferido sem diferenças"
+          : `${summary.divCount} lote(s) exigem ajuste`;
+
+        el.purezaAltaQtdLotes.textContent = `${summary.altaCount} lote(s)`;
+        el.purezaAltaTotal.textContent = formatUnitMap(summary.unidadesAlta);
+        el.purezaAltaPercentual.textContent = `${summary.pctAlta}% do saldo total`;
+        renderChips(el.purezaAltaUnidades, summary.unidadesAlta);
+
+        el.purezaBaixaQtdLotes.textContent = `${summary.baixaCount} lote(s)`;
+        el.purezaBaixaTotal.textContent = formatUnitMap(summary.unidadesBaixa);
+        el.purezaBaixaPercentual.textContent = `${summary.pctBaixa}% do saldo total`;
+        renderChips(el.purezaBaixaUnidades, summary.unidadesBaixa);
+      }
+
+      function renderEstoqueTable() {
+        const termo = el.buscaEstoque.value.trim().toLowerCase();
+        const tipoSel = el.filtroTipoEstoque.value;
+        const purezaSel = el.filtroPurezaEstoque.value;
+
+        const filtrados = items.filter((it) => {
+          if (tipoSel !== "ALL" && it.tipo !== tipoSel) return false;
+          if (purezaSel === "GE90" && it.pureza < 90) return false;
+          if (purezaSel === "LT90" && it.pureza >= 90) return false;
+          if (termo) {
+            const haystack = `${it.tipo} ${it.cultivar} ${it.lote} ${it.obs}`.toLowerCase();
+            if (!haystack.includes(termo)) return false;
+          }
+          return true;
+        });
+
+        if (filtrados.length === 0) {
+          el.tabelaEstoqueBody.innerHTML = `
+            <tr>
+              <td colspan="12" class="empty-state">Nenhum lote encontrado com os filtros atuais.</td>
+            </tr>`;
+          return;
+        }
+
+        const rows = filtrados.map((it) => {
+          const saldo = getSaldo(it);
+          const isHigh = it.pureza >= 90;
+          const badgeHtml = saldo < 0
+            ? '<span class="badge badge-neg">Saldo Negativo</span>'
+            : isHigh
+              ? '<span class="badge badge-high">&ge; 90%</span>'
+              : '<span class="badge badge-low">&lt; 90%</span>';
+
+          return `
+            <tr data-id="${escapeHtml(it.id)}">
+              <td><strong>${escapeHtml(it.tipo)}</strong></td>
+              <td>${escapeHtml(it.cultivar)}</td>
+              <td><code>${escapeHtml(it.lote)}</code></td>
+              <td>${escapeHtml(it.unidade)}</td>
+              <td class="num" data-col="estoque">${formatQty(it.estoque)}</td>
+              <td class="num" data-col="baixas">${formatQty(it.baixas)}</td>
+              <td class="num" data-col="saldo"><strong>${formatQty(saldo)}</strong></td>
+              <td class="num">
+                <input type="number" class="inline-input edit-pureza" data-id="${escapeHtml(it.id)}" step="0.01" min="0" max="100" value="${it.pureza}" aria-label="Pureza do lote ${escapeHtml(it.lote)}" />
+              </td>
+              <td class="num">
+                <input type="number" class="inline-input edit-tz" data-id="${escapeHtml(it.id)}" step="0.01" min="0" max="100" value="${it.tz}" aria-label="TZ do lote ${escapeHtml(it.lote)}" />
+              </td>
+              <td data-col="faixa">${badgeHtml}</td>
+              <td>${escapeHtml(it.obs || "—")}</td>
+              <td class="no-print" style="white-space:nowrap;">
+                <button type="button" class="btn btn-secondary btn-sm btn-baixa" data-id="${escapeHtml(it.id)}">+ Baixa</button>
+                <button type="button" class="btn btn-secondary btn-sm btn-editar" data-id="${escapeHtml(it.id)}">Editar</button>
+                <button type="button" class="btn btn-danger btn-sm btn-excluir" data-id="${escapeHtml(it.id)}">Excluir</button>
+              </td>
+            </tr>`;
+        });
+
+        el.tabelaEstoqueBody.innerHTML = rows.join("");
+      }
+
+      // Atualiza apenas a linha na tabela de estoque sem perder o foco do input
+      function refreshEstoqueRow(id) {
+        const it = itemMap.get(id);
+        const tr = el.tabelaEstoqueBody.querySelector(`tr[data-id="${CSS.escape(id)}"]`);
+        if (!it || !tr) return;
+
+        const saldo = getSaldo(it);
+        const isHigh = it.pureza >= 90;
+        const badgeHtml = saldo < 0
+          ? '<span class="badge badge-neg">Saldo Negativo</span>'
+          : isHigh
+            ? '<span class="badge badge-high">&ge; 90%</span>'
+            : '<span class="badge badge-low">&lt; 90%</span>';
+
+        const estCell = tr.querySelector('[data-col="estoque"]');
+        const baiCell = tr.querySelector('[data-col="baixas"]');
+        const salCell = tr.querySelector('[data-col="saldo"]');
+        const faiCell = tr.querySelector('[data-col="faixa"]');
+
+        if (estCell) estCell.textContent = formatQty(it.estoque);
+        if (baiCell) baiCell.textContent = formatQty(it.baixas);
+        if (salCell) salCell.innerHTML = `<strong>${formatQty(saldo)}</strong>`;
+        if (faiCell) faiCell.innerHTML = badgeHtml;
+      }
+
+      // Agrupa por Faixa (>=90 / <90) -> Tipo de Semente -> Cultivar
+      function buildPurityGroupedHtml(lista, faixaTitulo, badgeClass) {
+        if (lista.length === 0) {
+          return `
+            <div class="group-card">
+              <div class="group-header">
+                <span class="group-title">${faixaTitulo}</span>
+              </div>
+              <div class="empty-state">Nenhum lote nesta faixa de pureza com os filtros selecionados.</div>
+            </div>`;
+        }
+
+        const porTipo = new Map();
+        for (const it of lista) {
+          if (!porTipo.has(it.tipo)) {
+            porTipo.set(it.tipo, []);
+          }
+          porTipo.get(it.tipo).push(it);
+        }
+
+        const tiposOrdenados = Array.from(porTipo.keys()).sort((a, b) => a.localeCompare(b, "pt-BR"));
+        const blocosHtml = [];
+
+        for (const tipo of tiposOrdenados) {
+          const lotesTipo = porTipo.get(tipo);
+          const unMapTipo = new Map();
+          let somaPureza = 0;
+          let somaTz = 0;
+          let somaSaldo = 0;
+
+          const porCultivar = new Map();
+          for (const l of lotesTipo) {
+            const s = getSaldo(l);
+            somaSaldo += s;
+            somaPureza += l.pureza;
+            somaTz += l.tz;
+            unMapTipo.set(l.unidade, (unMapTipo.get(l.unidade) || 0) + s);
+
+            if (!porCultivar.has(l.cultivar)) {
+              porCultivar.set(l.cultivar, []);
+            }
+            porCultivar.get(l.cultivar).push(l);
+          }
+
+          const mediaPur = (somaPureza / lotesTipo.length).toFixed(1).replace(".", ",");
+          const mediaTz = (somaTz / lotesTipo.length).toFixed(1).replace(".", ",");
+          const cultivaresOrdenados = Array.from(porCultivar.keys()).sort((a, b) => a.localeCompare(b, "pt-BR"));
+
+          let linhasCultivares = "";
+          for (const cult of cultivaresOrdenados) {
+            const lotesCult = porCultivar.get(cult);
+            const unCult = new Map();
+            let saldoCult = 0;
+            for (const lc of lotesCult) {
+              const sc = getSaldo(lc);
+              saldoCult += sc;
+              unCult.set(lc.unidade, (unCult.get(lc.unidade) || 0) + sc);
+            }
+
+            linhasCultivares += `
+              <tr class="cultivar-subheader">
+                <td colspan="7">
+                  Cultivar: ${escapeHtml(cult)} — <span style="font-weight:600; color:#475569;">${lotesCult.length} lote(s) • Saldo: ${escapeHtml(formatUnitMap(unCult))}</span>
+                </td>
+              </tr>`;
+
+            for (const lc of lotesCult) {
+              const sc = getSaldo(lc);
+              linhasCultivares += `
+                <tr>
+                  <td></td>
+                  <td><code>${escapeHtml(lc.lote)}</code></td>
+                  <td>${escapeHtml(lc.unidade)}</td>
+                  <td class="num"><strong>${escapeHtml(formatQty(sc))}</strong></td>
+                  <td class="num">${escapeHtml(formatPct(lc.pureza))}</td>
+                  <td class="num">${escapeHtml(formatPct(lc.tz))}</td>
+                  <td>${escapeHtml(lc.obs || "—")}</td>
+                </tr>`;
+            }
+          }
+
+          blocosHtml.push(`
+            <div class="group-card">
+              <div class="group-header">
+                <div>
+                  <span class="badge ${badgeClass}" style="margin-right:8px;">${faixaTitulo}</span>
+                  <span class="group-title">Tipo: ${escapeHtml(tipo)}</span>
+                </div>
+                <div class="group-meta">
+                  Saldo: ${escapeHtml(formatUnitMap(unMapTipo))} • ${lotesTipo.length} lote(s) • Méd. Pureza: ${mediaPur}% • Méd. TZ: ${mediaTz}%
+                </div>
+              </div>
+              <div class="table-wrap" style="border:none; border-radius:0;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th style="width:36px;"></th>
+                      <th>Lote</th>
+                      <th>Unidade</th>
+                      <th class="num">Saldo</th>
+                      <th class="num">Pureza</th>
+                      <th class="num">TZ</th>
+                      <th>Observações</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${linhasCultivares}
+                  </tbody>
+                </table>
+              </div>
+            </div>`);
+        }
+
+        return blocosHtml.join("");
+      }
+
+      function renderPurezaTab() {
+        const faixa = el.filtroFaixaAbaPureza.value;
+        const tipoSel = el.filtroTipoAbaPureza.value;
+
+        const base = items.filter((it) => tipoSel === "ALL" || it.tipo === tipoSel);
+        const alta = base.filter((it) => it.pureza >= 90);
+        const baixa = base.filter((it) => it.pureza < 90);
+
+        let html = "";
+        if (faixa === "BOTH" || faixa === "GE90") {
+          html += buildPurityGroupedHtml(alta, "Pureza ≥ 90%", "badge-high");
+        }
+        if (faixa === "BOTH" || faixa === "LT90") {
+          html += buildPurityGroupedHtml(baixa, "Pureza < 90%", "badge-low");
+        }
+
+        el.purezaAgrupadaContainer.innerHTML = html;
+      }
+
+      function renderConferenciaTable() {
+        const termo = el.buscaConferencia.value.trim().toLowerCase();
+        const statusSel = el.filtroStatusConferencia.value;
+
+        const filtrados = items.filter((it) => {
+          const div = getDivergencia(it);
+          const temDiv = Math.abs(div) > 0.0001;
+          if (statusSel === "DIVERGENTE" && !temDiv) return false;
+          if (statusSel === "EXATO" && temDiv) return false;
+          if (termo) {
+            const hay = `${it.tipo} ${it.cultivar} ${it.lote}`.toLowerCase();
+            if (!hay.includes(termo)) return false;
+          }
+          return true;
+        });
+
+        if (filtrados.length === 0) {
+          el.tabelaConferenciaBody.innerHTML = `
+            <tr>
+              <td colspan="9" class="empty-state">Nenhum lote encontrado para conferência.</td>
+            </tr>`;
+          return;
+        }
+
+        const rows = filtrados.map((it) => {
+          const saldoReal = getSaldo(it);
+          const div = getDivergencia(it);
+          const temDiv = Math.abs(div) > 0.0001;
+          const divFormatada = (div > 0 ? "+" : "") + formatQty(div);
+
+          const statusBadge = !temDiv
+            ? '<span class="badge badge-ok">Exato</span>'
+            : div > 0
+              ? `<span class="badge badge-div">Sobra (${divFormatada})</span>`
+              : `<span class="badge badge-neg">Falta (${divFormatada})</span>`;
+
+          return `
+            <tr data-conf-id="${escapeHtml(it.id)}">
+              <td><strong>${escapeHtml(it.tipo)}</strong></td>
+              <td>${escapeHtml(it.cultivar)}</td>
+              <td><code>${escapeHtml(it.lote)}</code></td>
+              <td>${escapeHtml(it.unidade)}</td>
+              <td class="num" data-conf="real">${formatQty(saldoReal)}</td>
+              <td class="num">
+                <input type="number" class="inline-input wide edit-conferido" data-id="${escapeHtml(it.id)}" step="any" value="${it.conferido}" aria-label="Estoque conferido do lote ${escapeHtml(it.lote)}" />
+              </td>
+              <td class="num" data-conf="div"><strong>${divFormatada}</strong></td>
+              <td data-conf="status">${statusBadge}</td>
+              <td class="no-print">
+                <button type="button" class="btn btn-primary btn-sm btn-aplicar-conf" data-id="${escapeHtml(it.id)}">Atualizar Estoque</button>
+              </td>
+            </tr>`;
+        });
+
+        el.tabelaConferenciaBody.innerHTML = rows.join("");
+      }
+
+      // Atualiza apenas a linha da conferência sem perder o foco do campo digitado
+      function refreshConferenciaRow(id) {
+        const it = itemMap.get(id);
+        const tr = el.tabelaConferenciaBody.querySelector(`tr[data-conf-id="${CSS.escape(id)}"]`);
+        if (!it || !tr) return;
+
+        const saldoReal = getSaldo(it);
+        const div = getDivergencia(it);
+        const temDiv = Math.abs(div) > 0.0001;
+        const divFormatada = (div > 0 ? "+" : "") + formatQty(div);
+
+        const statusBadge = !temDiv
+          ? '<span class="badge badge-ok">Exato</span>'
+          : div > 0
+            ? `<span class="badge badge-div">Sobra (${divFormatada})</span>`
+            : `<span class="badge badge-neg">Falta (${divFormatada})</span>`;
+
+        const realCell = tr.querySelector('[data-conf="real"]');
+        const divCell = tr.querySelector('[data-conf="div"]');
+        const stCell = tr.querySelector('[data-conf="status"]');
+
+        if (realCell) realCell.textContent = formatQty(saldoReal);
+        if (divCell) divCell.innerHTML = `<strong>${divFormatada}</strong>`;
+        if (stCell) stCell.innerHTML = statusBadge;
+      }
+
+      function applyConferenceAdjustment(id) {
+        const it = itemMap.get(id);
+        if (!it) return false;
+        const div = getDivergencia(it);
+        if (Math.abs(div) <= 0.0001) return false;
+
+        // Ajusta o estoque inicial para que (novoEstoque - baixas) seja igual ao valor conferido
+        it.estoque = Math.max(0, Math.round((num(it.conferido) + num(it.baixas)) * 100) / 100);
+        it.conferido = getSaldo(it);
+        const stamp = new Date().toLocaleDateString("pt-BR");
+        const ajusteTxt = `Conferido em ${stamp} (${div > 0 ? "+" : ""}${formatQty(div)} ${it.unidade})`;
+        it.obs = it.obs ? `${it.obs} | ${ajusteTxt}` : ajusteTxt;
+        return true;
+      }
+
+      function getSelectedReportColumns() {
+        const cols = [];
+        el.relColunasChecklist.querySelectorAll('input[type="checkbox"]:checked').forEach((cb) => {
+          cols.push(cb.dataset.col);
+        });
+        return cols.length > 0 ? cols : ["tipo", "cultivar", "lote", "saldo", "pureza", "tz"];
+      }
+
+      function getFilteredReportItems() {
+        const escopo = el.relFiltroEscopo.value;
+        const tipoSel = el.relFiltroTipo.value;
+
+        return items.filter((it) => {
+          if (tipoSel !== "ALL" && it.tipo !== tipoSel) return false;
+          const saldo = getSaldo(it);
+          const div = getDivergencia(it);
+          if (escopo === "COM_SALDO" && saldo <= 0) return false;
+          if (escopo === "PUREZA_GE90" && it.pureza < 90) return false;
+          if (escopo === "PUREZA_LT90" && it.pureza >= 90) return false;
+          if (escopo === "DIVERGENTES" && Math.abs(div) <= 0.0001) return false;
+          return true;
+        });
+      }
+
+      function renderReportPreview() {
+        const lista = getFilteredReportItems();
+        const cols = getSelectedReportColumns();
+        const titulo = el.relTitulo.value.trim() || "Relatório de Estoque de Sementes";
+        const responsavel = el.relResponsavel.value.trim();
+        const notas = el.relNotas.value.trim();
+        const dataHora = new Date().toLocaleString("pt-BR");
+
+        let altaCount = 0;
+        let baixaCount = 0;
+        let divCount = 0;
+        let somaPureza = 0;
+        let somaTz = 0;
+        const saldosPorUnidade = new Map();
+
+        for (const it of lista) {
+          const s = getSaldo(it);
+          const d = getDivergencia(it);
+          if (it.pureza >= 90) altaCount++; else baixaCount++;
+          if (Math.abs(d) > 0.0001) divCount++;
+          somaPureza += it.pureza;
+          somaTz += it.tz;
+          saldosPorUnidade.set(it.unidade, (saldosPorUnidade.get(it.unidade) || 0) + s);
+        }
+
+        const mediaPureza = lista.length > 0 ? (somaPureza / lista.length).toFixed(2).replace(".", ",") + "%" : "0,00%";
+        const mediaTz = lista.length > 0 ? (somaTz / lista.length).toFixed(2).replace(".", ",") + "%" : "0,00%";
+
+        const colDefs = {
+          tipo: { label: "Tipo", align: "", fn: (it) => escapeHtml(it.tipo) },
+          cultivar: { label: "Cultivar", align: "", fn: (it) => escapeHtml(it.cultivar) },
+          lote: { label: "Lote", align: "", fn: (it) => escapeHtml(it.lote) },
+          unidade: { label: "Unid.", align: "", fn: (it) => escapeHtml(it.unidade) },
+          estoque: { label: "Estoque", align: "num", fn: (it) => escapeHtml(formatQty(it.estoque)) },
+          baixas: { label: "Baixas", align: "num", fn: (it) => escapeHtml(formatQty(it.baixas)) },
+          saldo: { label: "Saldo Real", align: "num", fn: (it) => `<strong>${escapeHtml(formatQty(getSaldo(it)))}</strong>` },
+          conferido: { label: "Conferido", align: "num", fn: (it) => escapeHtml(formatQty(it.conferido)) },
+          divergencia: {
+            label: "Divergência",
+            align: "num",
+            fn: (it) => {
+              const d = getDivergencia(it);
+              return escapeHtml((d > 0 ? "+" : "") + formatQty(d));
+            }
+          },
+          pureza: { label: "Pureza (%)", align: "num", fn: (it) => escapeHtml(formatPct(it.pureza)) },
+          tz: { label: "TZ (%)", align: "num", fn: (it) => escapeHtml(formatPct(it.tz)) },
+          obs: { label: "Observações", align: "", fn: (it) => escapeHtml(it.obs || "—") }
+        };
+
+        const thHtml = cols.map((c) => `<th class="${colDefs[c].align}">${colDefs[c].label}</th>`).join("");
+        const tbodyHtml = lista.length === 0
+          ? `<tr><td colspan="${cols.length}" class="empty-state">Nenhum lote corresponde aos filtros selecionados.</td></tr>`
+          : lista.map((it) => {
+              const tds = cols.map((c) => `<td class="${colDefs[c].align}">${colDefs[c].fn(it)}</td>`).join("");
+              return `<tr>${tds}</tr>`;
+            }).join("");
+
+        el.reportPreviewContainer.innerHTML = `
+          <div class="report-header-doc">
+            <div>
+              <h2>${escapeHtml(titulo)}</h2>
+              <div class="card-subtitle">
+                ${responsavel ? `Responsável/Unidade: <strong>${escapeHtml(responsavel)}</strong> • ` : ""}
+                Emitido em: ${escapeHtml(dataHora)}
+              </div>
+            </div>
+            <span class="badge badge-high">${lista.length} lote(s)</span>
+          </div>
+
+          <div class="report-summary-grid">
+            <div class="report-stat">
+              <span>Saldo Total por Unidade</span>
+              <strong>${escapeHtml(formatUnitMap(saldosPorUnidade))}</strong>
+            </div>
+            <div class="report-stat">
+              <span>Pureza &ge; 90% / &lt; 90%</span>
+              <strong>${altaCount} lotes (&ge;90%) • ${baixaCount} lotes (&lt;90%)</strong>
+            </div>
+            <div class="report-stat">
+              <span>Médias de Qualidade</span>
+              <strong>Pureza: ${mediaPureza} • TZ: ${mediaTz}</strong>
+            </div>
+            <div class="report-stat">
+              <span>Divergências na Conferência</span>
+              <strong>${divCount} lote(s) com diferença</strong>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr>${thHtml}</tr></thead>
+              <tbody>${tbodyHtml}</tbody>
+            </table>
+          </div>
+
+          ${notas ? `
+            <div style="margin-top:16px; padding:12px 14px; background:#f8fafc; border-left:3px solid #14532d; border-radius:6px;">
+              <strong style="font-size:0.84rem; display:block; margin-bottom:4px;">Observações e Parecer:</strong>
+              <p style="font-size:0.86rem; color:#334155; white-space:pre-line;">${escapeHtml(notas)}</p>
+            </div>` : ""}
+        `;
+      }
+
+      function renderAll(includeReport = false) {
+        syncTypeSelects();
+        const summary = computeSummary();
+        renderKpisAndBadges(summary);
+        renderEstoqueTable();
+        renderConferenciaTable();
+        if (activeTab === "pureza") {
+          renderPurezaTab();
+        }
+        if (includeReport || activeTab === "relatorio") {
+          renderReportPreview();
+        }
+      }
+
+      function switchTab(tabName) {
+        activeTab = tabName;
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          const isMatch = btn.dataset.tab === tabName;
+          btn.classList.toggle("active", isMatch);
+          btn.setAttribute("aria-selected", String(isMatch));
+        });
+
+        document.querySelectorAll(".tab-panel").forEach((panel) => {
+          panel.classList.toggle("active", panel.id === `tab-${tabName}`);
+        });
+
+        if (tabName === "pureza") {
+          renderPurezaTab();
+        } else if (tabName === "relatorio") {
+          renderReportPreview();
+        }
+      }
+
+      // Eventos de Abas
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      el.btnIrRelatorio.addEventListener("click", () => switchTab("relatorio"));
+
+      // Prévia automática de saldo no formulário
+      [el.qtdEstoque, el.qtdBaixas, el.unidade].forEach((input) => {
+        input.addEventListener("input", updateFormSaldoPreview);
+        input.addEventListener("change", updateFormSaldoPreview);
+      });
+
+      // Salvar / Atualizar Lote
+      el.seedForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const tipo = el.tipoSemente.value.trim();
+        const cultivar = el.cultivar.value.trim();
+        const lote = el.lote.value.trim();
+        const unidade = el.unidade.value;
+        const estoque = Math.max(0, num(el.qtdEstoque.value, 0));
+        const baixas = Math.max(0, num(el.qtdBaixas.value, 0));
+        const pureza = clampPercent(el.pureza.value);
+        const tz = clampPercent(el.tz.value);
+        const obs = el.observacoes.value.trim();
+        const saldo = Math.round((estoque - baixas) * 100) / 100;
+
+        if (!tipo || !cultivar || !lote) {
+          showToast("Preencha Tipo, Cultivar e Lote.");
+          return;
+        }
+
+        const editingId = el.editId.value;
+        if (editingId && itemMap.has(editingId)) {
+          const existing = itemMap.get(editingId);
+          existing.tipo = tipo;
+          existing.cultivar = cultivar;
+          existing.lote = lote;
+          existing.unidade = unidade;
+          existing.estoque = estoque;
+          existing.baixas = baixas;
+          existing.conferido = saldo;
+          existing.pureza = pureza;
+          existing.tz = tz;
+          existing.obs = obs;
+          showToast(`Lote ${lote} atualizado!`);
+        } else {
+          const novo = {
+            id: `seed-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            tipo,
+            cultivar,
+            lote,
+            unidade,
+            estoque,
+            baixas,
+            conferido: saldo,
+            pureza,
+            tz,
+            obs
+          };
+          items.unshift(novo);
+          rebuildMap();
+          showToast(`Lote ${lote} cadastrado!`);
+        }
+
+        persistNow();
+        renderAll(false);
+        resetForm();
+      });
+
+      el.btnCancelarEdicao.addEventListener("click", resetForm);
+      el.btnLimparForm.addEventListener("click", resetForm);
+
+      // Edição inline de Pureza e TZ na tabela de estoque
+      el.tabelaEstoqueBody.addEventListener("input", (e) => {
+        const target = e.target;
+        if (!target.classList.contains("edit-pureza") && !target.classList.contains("edit-tz")) return;
+
+        const id = target.dataset.id;
+        const item = itemMap.get(id);
+        if (!item) return;
+
+        if (target.classList.contains("edit-pureza")) {
+          item.pureza = clampPercent(target.value);
+        } else {
+          item.tz = clampPercent(target.value);
+        }
+
+        refreshEstoqueRow(id);
+        renderKpisAndBadges(computeSummary());
+        scheduleSave();
+      });
+
+      el.tabelaEstoqueBody.addEventListener("change", (e) => {
+        const target = e.target;
+        if (target.classList.contains("edit-pureza")) {
+          const item = itemMap.get(target.dataset.id);
+          if (item) target.value = item.pureza;
+        } else if (target.classList.contains("edit-tz")) {
+          const item = itemMap.get(target.dataset.id);
+          if (item) target.value = item.tz;
+        }
+      });
+
+      // Ações da linha na tabela de estoque (Baixa, Editar, Excluir)
+      el.tabelaEstoqueBody.addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        const id = btn.dataset.id;
+        const item = itemMap.get(id);
+        if (!item) return;
+
+        if (btn.classList.contains("btn-baixa")) {
+          const saldoAtual = getSaldo(item);
+          const resp = prompt(
+            `Registrar baixa para ${item.cultivar} (Lote ${item.lote})
+Saldo atual: ${formatQty(saldoAtual)} ${item.unidade}
+Digite a quantidade a dar baixa:`,
+            "10"
+          );
+          if (resp === null) return;
+          const qtdBaixa = num(resp, NaN);
+          if (!Number.isFinite(qtdBaixa) || qtdBaixa <= 0) {
+            showToast("Informe um valor de baixa maior que zero.");
+            return;
+          }
+          item.baixas = Math.round((num(item.baixas) + qtdBaixa) * 100) / 100;
+          item.conferido = getSaldo(item);
+          persistNow();
+          renderAll(false);
+          showToast(`Baixa de ${formatQty(qtdBaixa)} ${item.unidade} registrada.`);
+        } else if (btn.classList.contains("btn-editar")) {
+          startEditItem(id);
+        } else if (btn.classList.contains("btn-excluir")) {
+          if (!confirm(`Excluir o lote ${item.lote} (${item.cultivar})?`)) return;
+          items = items.filter((x) => x.id !== id);
+          rebuildMap();
+          if (el.editId.value === id) resetForm();
+          persistNow();
+          renderAll(false);
+          showToast("Lote excluído.");
+        }
+      });
+
+      // Filtros da aba Estoque
+      el.buscaEstoque.addEventListener("input", () => {
+        clearTimeout(searchEstoqueTimer);
+        searchEstoqueTimer = setTimeout(renderEstoqueTable, 120);
+      });
+      el.filtroTipoEstoque.addEventListener("change", renderEstoqueTable);
+      el.filtroPurezaEstoque.addEventListener("change", renderEstoqueTable);
+
+      // Filtros da aba Pureza
+      el.filtroFaixaAbaPureza.addEventListener("change", renderPurezaTab);
+      el.filtroTipoAbaPureza.addEventListener("change", renderPurezaTab);
+
+      // Conferência: edição inline do Estoque Conferido
+      el.tabelaConferenciaBody.addEventListener("input", (e) => {
+        const target = e.target;
+        if (!target.classList.contains("edit-conferido")) return;
+        const id = target.dataset.id;
+        const item = itemMap.get(id);
+        if (!item) return;
+
+        item.conferido = num(target.value, 0);
+        refreshConferenciaRow(id);
+        renderKpisAndBadges(computeSummary());
+        scheduleSave();
+      });
+
+      el.tabelaConferenciaBody.addEventListener("click", (e) => {
+        const btn = e.target.closest(".btn-aplicar-conf");
+        if (!btn) return;
+        const id = btn.dataset.id;
+        const item = itemMap.get(id);
+        if (!item) return;
+
+        if (Math.abs(getDivergencia(item)) <= 0.0001) {
+          showToast("Este lote já está com saldo exato.");
+          return;
+        }
+
+        applyConferenceAdjustment(id);
+        persistNow();
+        renderAll(false);
+        showToast(`Estoque do lote ${item.lote} atualizado!`);
+      });
+
+      el.btnIgualarConferido.addEventListener("click", () => {
+        for (const it of items) {
+          it.conferido = getSaldo(it);
+        }
+        persistNow();
+        renderAll(false);
+        showToast("Estoque conferido igualado ao saldo atual em todos os lotes.");
+      });
+
+      el.btnAtualizarTodasDivergencias.addEventListener("click", () => {
+        let atualizados = 0;
+        for (const it of items) {
+          if (applyConferenceAdjustment(it.id)) {
+            atualizados++;
+          }
+        }
+        if (atualizados === 0) {
+          showToast("Não há divergências pendentes para atualizar.");
+          return;
+        }
+        persistNow();
+        renderAll(false);
+        showToast(`${atualizados} lote(s) atualizados pela conferência!`);
+      });
+
+      el.buscaConferencia.addEventListener("input", () => {
+        clearTimeout(searchConfTimer);
+        searchConfTimer = setTimeout(renderConferenciaTable, 120);
+      });
+      el.filtroStatusConferencia.addEventListener("change", renderConferenciaTable);
+
+      // Relatório & Exportações
+      [el.relTitulo, el.relResponsavel, el.relFiltroEscopo, el.relFiltroTipo, el.relNotas].forEach((ctrl) => {
+        ctrl.addEventListener("input", renderReportPreview);
+        ctrl.addEventListener("change", renderReportPreview);
+      });
+
+      el.relColunasChecklist.addEventListener("change", renderReportPreview);
+
+      el.btnSalvarPdf.addEventListener("click", () => {
+        renderReportPreview();
+        window.print();
+      });
+
+      el.btnExportCsv.addEventListener("click", () => {
+        const lista = getFilteredReportItems();
+        const cols = getSelectedReportColumns();
+        const headersMap = {
+          tipo: "Tipo",
+          cultivar: "Cultivar",
+          lote: "Lote",
+          unidade: "Unidade",
+          estoque: "Estoque",
+          baixas: "Baixas",
+          saldo: "Saldo Real",
+          conferido: "Conferido",
+          divergencia: "Divergencia",
+          pureza: "Pureza (%)",
+          tz: "TZ (%)",
+          obs: "Observacoes"
+        };
+        const valMap = {
+          tipo: (it) => it.tipo,
+          cultivar: (it) => it.cultivar,
+          lote: (it) => it.lote,
+          unidade: (it) => it.unidade,
+          estoque: (it) => it.estoque,
+          baixas: (it) => it.baixas,
+          saldo: (it) => getSaldo(it),
+          conferido: (it) => it.conferido,
+          divergencia: (it) => getDivergencia(it),
+          pureza: (it) => it.pureza,
+          tz: (it) => it.tz,
+          obs: (it) => it.obs || ""
+        };
+
+        const csvCell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+        const lines = [cols.map((c) => csvCell(headersMap[c])).join(";")];
+        for (const it of lista) {
+          lines.push(cols.map((c) => csvCell(valMap[c](it))).join(";"));
+        }
+
+        const blob = new Blob(["﻿" + lines.join("
+")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `relatorio_sementes_${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("CSV exportado com sucesso!");
+      });
+
+      el.btnCopiarResumo.addEventListener("click", async () => {
+        const lista = getFilteredReportItems();
+        const titulo = el.relTitulo.value.trim() || "Relatório de Estoque de Sementes";
+        const lines = [
+          titulo,
+          `Data: ${new Date().toLocaleString("pt-BR")}`,
+          `Lotes exibidos: ${lista.length}`,
+          "----------------------------------------"
+        ];
+        for (const it of lista) {
+          const s = getSaldo(it);
+          const d = getDivergencia(it);
+          lines.push(
+            `${it.tipo} | ${it.cultivar} | Lote: ${it.lote} | Saldo: ${formatQty(s)} ${it.unidade} | Conf: ${formatQty(it.conferido)} | Div: ${(d > 0 ? "+" : "") + formatQty(d)} | Pureza: ${formatPct(it.pureza)} | TZ: ${formatPct(it.tz)}`
+          );
+        }
+        const texto = lines.join("
+");
+        try {
+          await navigator.clipboard.writeText(texto);
+          showToast("Resumo copiado para a área de transferência!");
+        } catch (err) {
+          showToast("Não foi possível copiar automaticamente.");
+        }
+      });
+
+      // Backup JSON / Restaurar Exemplo
+      el.btnExportJson.addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(items, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `agrostock_backup_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Backup JSON exportado!");
+      });
+
+      el.inputImportJson.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || "[]"));
+            if (!Array.isArray(parsed)) throw new Error("Formato inválido");
+            items = parsed.map(normalizeItem);
+            rebuildMap();
+            persistNow();
+            renderAll(true);
+            showToast("Dados importados com sucesso!");
+          } catch (err) {
+            showToast("Arquivo JSON inválido.");
+          }
+          e.target.value = "";
+        };
+        reader.readAsText(file);
+      });
+
+      el.btnResetDemo.addEventListener("click", () => {
+        if (!confirm("Restaurar os lotes de exemplo? Isso substituirá os dados atuais.")) return;
+        items = DADOS_EXEMPLO.map(normalizeItem);
+        rebuildMap();
+        resetForm();
+        persistNow();
+        renderAll(true);
+        showToast("Dados de exemplo restaurados.");
+      });
+
+      // Inicialização
+      loadInitialData();
+      updateFormSaldoPreview();
+      renderAll(true);
+    })();
+  </script>
+</body>
+</html>
