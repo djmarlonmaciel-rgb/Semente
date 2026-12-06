@@ -3,6 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#14532d" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <title>AgroStock Sementes — Controle, Pureza, Conferência e Relatórios</title>
   <style>
     :root {
@@ -798,6 +804,11 @@
         padding: 14px;
       }
     }
+  
+    .tabs{overflow-x:auto;flex-wrap:nowrap}
+    .tab-btn{white-space:nowrap}
+    .btn[disabled]{opacity:.45;cursor:not-allowed}
+    .info-box{background:var(--primary-soft);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:12px}
   </style>
 </head>
 <body>
@@ -831,6 +842,9 @@
         Estoque &amp; Cadastro
         <span class="tab-count" id="countEstoque">0</span>
       </button>
+      <button type="button" class="tab-btn" data-tab="cadastro" role="tab" aria-selected="false">Semente &amp; Cultivar</button>
+      <button type="button" class="tab-btn" data-tab="ordem" role="tab" aria-selected="false">Ordem de Produção</button>
+      <button type="button" class="tab-btn" data-tab="baixa" role="tab" aria-selected="false">Baixa</button>
       <button type="button" class="tab-btn" data-tab="pureza" role="tab" aria-selected="false">
         Pureza &ge; 90% / &lt; 90%
         <span class="tab-count" id="countPureza">0</span>
@@ -884,20 +898,24 @@
           <div class="form-grid">
             <div class="form-group">
               <label for="tipoSemente">Tipo de Semente *</label>
-              <input type="text" id="tipoSemente" list="listaTipos" placeholder="Ex.: Soja, Milho, Braquiária" required />
-              <datalist id="listaTipos">
-                <option value="Soja"></option>
-                <option value="Milho"></option>
-                <option value="Braquiária"></option>
-                <option value="Feijão"></option>
-                <option value="Sorgo"></option>
-                <option value="Aveia"></option>
-              </datalist>
+              <select id="tipoSemente" required></select>
             </div>
 
             <div class="form-group">
               <label for="cultivar">Cultivar / Variedade *</label>
-              <input type="text" id="cultivar" placeholder="Ex.: TMG 2381 IPRO" required />
+              <select id="cultivar" required></select>
+            </div>
+
+            <div class="form-group">
+              <label for="categoria">Categoria do Lote *</label>
+              <select id="categoria" required>
+                <option value="">Selecione...</option>
+                <option value="bruta">Bruta</option>
+                <option value="beneficiada">Beneficiada</option>
+                <option value="convencional">Convencional</option>
+                <option value="revestida">Revestida/Grafitada</option>
+                <option value="grafitada">Grafitada</option>
+              </select>
             </div>
 
             <div class="form-group">
@@ -920,10 +938,7 @@
               <input type="number" id="qtdEstoque" step="any" min="0" value="0" required />
             </div>
 
-            <div class="form-group">
-              <label for="qtdBaixas">Baixas (Saídas) *</label>
-              <input type="number" id="qtdBaixas" step="any" min="0" value="0" required />
-            </div>
+            <input type="hidden" id="qtdBaixas" value="0" />
 
             <div class="form-group">
               <label for="saldoCalculado">Saldo Atual (Automático)</label>
@@ -947,7 +962,7 @@
           </div>
 
           <div class="form-actions">
-            <div class="card-subtitle" id="formHint">Dica: Você também pode editar Pureza, TZ e fazer baixas rápidas direto na tabela abaixo.</div>
+            <div class="card-subtitle" id="formHint">Tipo e cultivar vêm da aba Semente &amp; Cultivar. As baixas (saídas) são lançadas na aba Baixa.</div>
             <div class="btn-group">
               <button type="button" class="btn btn-secondary" id="btnCancelarEdicao" style="display:none;">Cancelar Edição</button>
               <button type="submit" class="btn btn-primary" id="btnSalvarLote">Salvar Lote</button>
@@ -973,6 +988,14 @@
             <select id="filtroTipoEstoque" style="width:auto; min-width:160px;">
               <option value="ALL">Todos os tipos</option>
             </select>
+            <select id="filtroCategoriaEstoque" style="width:auto; min-width:170px;">
+              <option value="ALL">Todas as categorias</option>
+              <option value="bruta">Bruta</option>
+              <option value="beneficiada">Beneficiada</option>
+              <option value="convencional">Convencional</option>
+              <option value="revestida">Revestida/Grafitada</option>
+              <option value="grafitada">Grafitada</option>
+            </select>
             <select id="filtroPurezaEstoque" style="width:auto; min-width:170px;">
               <option value="ALL">Todas as purezas</option>
               <option value="GE90">Pureza &ge; 90%</option>
@@ -988,6 +1011,7 @@
                 <th>Tipo</th>
                 <th>Cultivar</th>
                 <th>Lote</th>
+                <th>Categoria</th>
                 <th>Unid.</th>
                 <th class="num">Estoque</th>
                 <th class="num">Baixas</th>
@@ -1002,6 +1026,98 @@
             <tbody id="tabelaEstoqueBody"></tbody>
           </table>
         </div>
+      </div>
+    </section>
+
+    <!-- ABA: SEMENTE & CULTIVAR -->
+    <section class="tab-panel" id="tab-cadastro" role="tabpanel">
+      <div class="card">
+        <div class="card-header"><div>
+          <div class="card-title">Cadastro de Semente e Cultivar</div>
+          <div class="card-subtitle">Cadastre aqui os tipos de semente e suas cultivares. Eles aparecem nos lotes e nas ordens de produção.</div>
+        </div></div>
+        <form id="cadForm">
+          <div class="form-grid">
+            <div class="form-group"><label for="cadTipo">Semente (tipo) *</label>
+              <input type="text" id="cadTipo" list="cadTiposList" placeholder="Ex.: Soja, Milho, Braquiária" required />
+              <datalist id="cadTiposList"></datalist></div>
+            <div class="form-group"><label for="cadCultivar">Cultivar *</label>
+              <input type="text" id="cadCultivar" placeholder="Ex.: TMG 2381 IPRO" required /></div>
+          </div>
+          <div class="form-actions"><div></div><div class="btn-group"><button type="submit" class="btn btn-primary">Cadastrar</button></div></div>
+        </form>
+      </div>
+      <div class="card">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Semente</th><th>Cultivar</th><th>Movimentação</th><th class="no-print">Ações</th></tr></thead>
+          <tbody id="cadBody"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- ABA: ORDEM DE PRODUÇÃO -->
+    <section class="tab-panel" id="tab-ordem" role="tabpanel">
+      <div class="card">
+        <div class="card-header"><div>
+          <div class="card-title">Nova Ordem de Produção</div>
+          <div class="card-subtitle">Gera o lote de semente Convencional, Revestida/Grafitada ou Grafitada a partir de semente Bruta ou Beneficiada.</div>
+        </div></div>
+        <form id="opForm">
+          <div class="form-grid">
+            <div class="form-group"><label for="opNumero">Número da ordem *</label><input type="text" id="opNumero" required /></div>
+            <div class="form-group"><label for="opCultivar">Cultivar *</label><select id="opCultivar" required></select></div>
+            <div class="form-group"><label for="opTipoOrigem">Semente usada é *</label>
+              <select id="opTipoOrigem" required><option value="bruta">Bruta</option><option value="beneficiada">Beneficiada</option></select></div>
+            <div class="form-group"><label for="opLoteOrigem">Lote de origem *</label><select id="opLoteOrigem" required></select></div>
+            <div class="form-group"><label for="opQtdUsada">Quantidade de semente usada *</label><input type="number" id="opQtdUsada" step="any" min="0" required /></div>
+            <div class="form-group"><label for="opCategoria">Tipo do lote produzido *</label>
+              <select id="opCategoria" required>
+                <option value="convencional">Convencional</option>
+                <option value="revestida">Revestida/Grafitada</option>
+                <option value="grafitada">Grafitada</option>
+              </select></div>
+            <div class="form-group"><label for="opLote">Número do lote produzido *</label><input type="text" id="opLote" required /></div>
+            <div class="form-group"><label for="opQtdProduzida">Quantidade produzida *</label><input type="number" id="opQtdProduzida" step="any" min="0" required /></div>
+            <div class="form-group"><label for="opData">Data</label><input type="date" id="opData" /></div>
+          </div>
+          <div class="form-actions"><div class="card-subtitle" id="opHint">O lote de origem perde a quantidade usada e o novo lote entra no estoque com a quantidade produzida.</div>
+            <div class="btn-group"><button type="submit" class="btn btn-primary">Gerar Lote</button></div></div>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Ordens registradas</div></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Ordem</th><th>Data</th><th>Cultivar</th><th>Origem</th><th class="num">Usada</th><th>Lote gerado</th><th>Tipo</th><th class="num">Produzida</th></tr></thead>
+          <tbody id="opBody"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- ABA: BAIXA -->
+    <section class="tab-panel" id="tab-baixa" role="tabpanel">
+      <div class="card">
+        <div class="card-header"><div>
+          <div class="card-title">Baixa de Sementes Vendidas</div>
+          <div class="card-subtitle">Somente lotes Convencional, Revestida/Grafitada e Grafitada.</div>
+        </div></div>
+        <form id="bxForm">
+          <div class="form-grid">
+            <div class="form-group"><label for="bxRomaneio">Número do romaneio *</label><input type="text" id="bxRomaneio" required /></div>
+            <div class="form-group"><label for="bxLote">Lote *</label><select id="bxLote" required></select></div>
+            <div class="form-group"><label for="bxInfo">Categoria / Cultivar (automático)</label><input type="text" id="bxInfo" readonly /></div>
+            <div class="form-group"><label for="bxQtd">Quantidade a baixar *</label><input type="number" id="bxQtd" step="any" min="0" required /></div>
+            <div class="form-group"><label for="bxData">Data da baixa *</label><input type="date" id="bxData" required /></div>
+          </div>
+          <div class="form-actions"><div class="card-subtitle" id="bxHint"></div>
+            <div class="btn-group"><button type="submit" class="btn btn-primary">Registrar Baixa</button></div></div>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Baixas registradas</div></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Data</th><th>Romaneio</th><th>Lote</th><th>Categoria</th><th>Cultivar</th><th class="num">Quantidade</th><th class="no-print">Ações</th></tr></thead>
+          <tbody id="bxBody"></tbody>
+        </table></div>
       </div>
     </section>
 
@@ -1183,6 +1299,7 @@
       const DADOS_EXEMPLO = [
         {
           id: "seed-1",
+          categoria: "beneficiada",
           tipo: "Soja",
           cultivar: "TMG 2381 IPRO",
           lote: "SJ-2026-101",
@@ -1196,6 +1313,7 @@
         },
         {
           id: "seed-2",
+          categoria: "bruta",
           tipo: "Soja",
           cultivar: "BRASMAX BÔNUS IPRO",
           lote: "SJ-2026-108",
@@ -1209,6 +1327,7 @@
         },
         {
           id: "seed-3",
+          categoria: "convencional",
           tipo: "Milho",
           cultivar: "AG 8701 PRO3",
           lote: "MH-2026-204",
@@ -1222,6 +1341,7 @@
         },
         {
           id: "seed-4",
+          categoria: "bruta",
           tipo: "Braquiária",
           cultivar: "Urochloa brizantha MG5",
           lote: "BQ-2026-302",
@@ -1235,6 +1355,7 @@
         },
         {
           id: "seed-5",
+          categoria: "revestida",
           tipo: "Braquiária",
           cultivar: "Urochloa ruziziensis",
           lote: "BQ-2026-319",
@@ -1248,6 +1369,7 @@
         },
         {
           id: "seed-6",
+          categoria: "grafitada",
           tipo: "Feijão",
           cultivar: "IPR Celeiro",
           lote: "FJ-2026-405",
@@ -1260,6 +1382,17 @@
           obs: "Armazém 02"
         }
       ];
+
+      // ===== Extras: cadastro, baixas, ordens =====
+      const EXTRA_KEY = "agrostock_extra_v1";
+      const CATS = { bruta: "Bruta", beneficiada: "Beneficiada", convencional: "Convencional", revestida: "Revestida/Grafitada", grafitada: "Grafitada" };
+      const VENDA = ["convencional", "revestida", "grafitada"];
+      let extra = { cadastros: [], baixas: [], ordens: [] };
+      function catLabel(c) { return CATS[c] || "Não definida"; }
+      function persistExtra() { try { localStorage.setItem(EXTRA_KEY, JSON.stringify(extra)); } catch (e) {} }
+      function uid(p) { return p + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7); }
+      function hoje() { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+      function fmtData(iso) { return iso ? iso.split("-").reverse().join("/") : "—"; }
 
       // Estado em memória + Map para acesso O(1)
       let items = [];
@@ -1291,6 +1424,8 @@
         editId: document.getElementById("editId"),
         tipoSemente: document.getElementById("tipoSemente"),
         cultivar: document.getElementById("cultivar"),
+        categoria: document.getElementById("categoria"),
+        filtroCategoriaEstoque: document.getElementById("filtroCategoriaEstoque"),
         lote: document.getElementById("lote"),
         unidade: document.getElementById("unidade"),
         qtdEstoque: document.getElementById("qtdEstoque"),
@@ -1407,6 +1542,7 @@
       function persistNow() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+          persistExtra();
           el.saveStatus.innerHTML = '<span class="status-dot"></span>Salvo localmente';
         } catch (err) {
           el.saveStatus.textContent = "Erro ao salvar";
@@ -1436,6 +1572,7 @@
           estoque,
           baixas,
           conferido,
+          categoria: CATS[raw.categoria] ? raw.categoria : "",
           pureza: clampPercent(raw.pureza),
           tz: clampPercent(raw.tz),
           obs: String(raw.obs || "").trim()
@@ -1474,6 +1611,8 @@
         el.btnSalvarLote.textContent = "Salvar Lote";
         el.btnCancelarEdicao.style.display = "none";
         el.seedForm.reset();
+        fillTipoSelect("");
+        fillCultivarSelect("", "");
         el.qtdEstoque.value = "0";
         el.qtdBaixas.value = "0";
         el.pureza.value = "95";
@@ -1489,8 +1628,10 @@
         el.btnSalvarLote.textContent = "Atualizar Lote";
         el.btnCancelarEdicao.style.display = "inline-flex";
 
-        el.tipoSemente.value = item.tipo;
-        el.cultivar.value = item.cultivar;
+        ensureCadastro(item.tipo, item.cultivar);
+        fillTipoSelect(item.tipo);
+        fillCultivarSelect(item.tipo, item.cultivar);
+        el.categoria.value = item.categoria || "";
         el.lote.value = item.lote;
         el.unidade.value = item.unidade;
         el.qtdEstoque.value = item.estoque;
@@ -1633,6 +1774,7 @@
 
         const filtrados = items.filter((it) => {
           if (tipoSel !== "ALL" && it.tipo !== tipoSel) return false;
+          if (el.filtroCategoriaEstoque.value !== "ALL" && it.categoria !== el.filtroCategoriaEstoque.value) return false;
           if (purezaSel === "GE90" && it.pureza < 90) return false;
           if (purezaSel === "LT90" && it.pureza >= 90) return false;
           if (termo) {
@@ -1645,7 +1787,7 @@
         if (filtrados.length === 0) {
           el.tabelaEstoqueBody.innerHTML = `
             <tr>
-              <td colspan="12" class="empty-state">Nenhum lote encontrado com os filtros atuais.</td>
+              <td colspan="13" class="empty-state">Nenhum lote encontrado com os filtros atuais.</td>
             </tr>`;
           return;
         }
@@ -1664,6 +1806,7 @@
               <td><strong>${escapeHtml(it.tipo)}</strong></td>
               <td>${escapeHtml(it.cultivar)}</td>
               <td><code>${escapeHtml(it.lote)}</code></td>
+              <td>${escapeHtml(catLabel(it.categoria))}</td>
               <td>${escapeHtml(it.unidade)}</td>
               <td class="num" data-col="estoque">${formatQty(it.estoque)}</td>
               <td class="num" data-col="baixas">${formatQty(it.baixas)}</td>
@@ -1677,7 +1820,6 @@
               <td data-col="faixa">${badgeHtml}</td>
               <td>${escapeHtml(it.obs || "—")}</td>
               <td class="no-print" style="white-space:nowrap;">
-                <button type="button" class="btn btn-secondary btn-sm btn-baixa" data-id="${escapeHtml(it.id)}">+ Baixa</button>
                 <button type="button" class="btn btn-secondary btn-sm btn-editar" data-id="${escapeHtml(it.id)}">Editar</button>
                 <button type="button" class="btn btn-danger btn-sm btn-excluir" data-id="${escapeHtml(it.id)}">Excluir</button>
               </td>
@@ -2085,6 +2227,7 @@
         if (includeReport || activeTab === "relatorio") {
           renderReportPreview();
         }
+        renderExtras();
       }
 
       function switchTab(tabName) {
@@ -2133,8 +2276,9 @@
         const obs = el.observacoes.value.trim();
         const saldo = Math.round((estoque - baixas) * 100) / 100;
 
-        if (!tipo || !cultivar || !lote) {
-          showToast("Preencha Tipo, Cultivar e Lote.");
+        const categoria = el.categoria.value;
+        if (!tipo || !cultivar || !lote || !categoria) {
+          showToast("Preencha Tipo, Cultivar, Categoria e Lote (cadastre a semente/cultivar na aba Semente & Cultivar).");
           return;
         }
 
@@ -2151,6 +2295,7 @@
           existing.pureza = pureza;
           existing.tz = tz;
           existing.obs = obs;
+          existing.categoria = categoria;
           showToast(`Lote ${lote} atualizado!`);
         } else {
           const novo = {
@@ -2164,7 +2309,8 @@
             conferido: saldo,
             pureza,
             tz,
-            obs
+            obs,
+            categoria
           };
           items.unshift(novo);
           rebuildMap();
@@ -2240,6 +2386,10 @@ Digite a quantidade a dar baixa:`,
         } else if (btn.classList.contains("btn-editar")) {
           startEditItem(id);
         } else if (btn.classList.contains("btn-excluir")) {
+          if (extra.baixas.some((b) => b.loteId === id) || extra.ordens.some((o) => o.loteOrigemId === id || o.loteId === id)) {
+            showToast("Lote com movimentação (baixa ou ordem de produção) não pode ser excluído.");
+            return;
+          }
           if (!confirm(`Excluir o lote ${item.lote} (${item.cultivar})?`)) return;
           items = items.filter((x) => x.id !== id);
           rebuildMap();
@@ -2257,6 +2407,7 @@ Digite a quantidade a dar baixa:`,
       });
       el.filtroTipoEstoque.addEventListener("change", renderEstoqueTable);
       el.filtroPurezaEstoque.addEventListener("change", renderEstoqueTable);
+      el.filtroCategoriaEstoque.addEventListener("change", renderEstoqueTable);
 
       // Filtros da aba Pureza
       el.filtroFaixaAbaPureza.addEventListener("change", renderPurezaTab);
@@ -2376,8 +2527,7 @@ Digite a quantidade a dar baixa:`,
           lines.push(cols.map((c) => csvCell(valMap[c](it))).join(";"));
         }
 
-        const blob = new Blob(["﻿" + lines.join("
-")], { type: "text/csv;charset=utf-8;" });
+        const blob = new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
@@ -2403,8 +2553,7 @@ Digite a quantidade a dar baixa:`,
             `${it.tipo} | ${it.cultivar} | Lote: ${it.lote} | Saldo: ${formatQty(s)} ${it.unidade} | Conf: ${formatQty(it.conferido)} | Div: ${(d > 0 ? "+" : "") + formatQty(d)} | Pureza: ${formatPct(it.pureza)} | TZ: ${formatPct(it.tz)}`
           );
         }
-        const texto = lines.join("
-");
+        const texto = lines.join("\n");
         try {
           await navigator.clipboard.writeText(texto);
           showToast("Resumo copiado para a área de transferência!");
@@ -2415,7 +2564,7 @@ Digite a quantidade a dar baixa:`,
 
       // Backup JSON / Restaurar Exemplo
       el.btnExportJson.addEventListener("click", () => {
-        const blob = new Blob([JSON.stringify(items, null, 2)], { type: "application/json" });
+        const blob = new Blob([JSON.stringify({ items, extra }, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
@@ -2432,8 +2581,11 @@ Digite a quantidade a dar baixa:`,
         reader.onload = () => {
           try {
             const parsed = JSON.parse(String(reader.result || "[]"));
-            if (!Array.isArray(parsed)) throw new Error("Formato inválido");
-            items = parsed.map(normalizeItem);
+            const arr = Array.isArray(parsed) ? parsed : parsed.items;
+            if (!Array.isArray(arr)) throw new Error("Formato inválido");
+            if (!Array.isArray(parsed) && parsed.extra) extra = { cadastros: parsed.extra.cadastros || [], baixas: parsed.extra.baixas || [], ordens: parsed.extra.ordens || [] };
+            items = arr.map(normalizeItem);
+            items.forEach((it) => ensureCadastro(it.tipo, it.cultivar));
             rebuildMap();
             persistNow();
             renderAll(true);
@@ -2449,6 +2601,8 @@ Digite a quantidade a dar baixa:`,
       el.btnResetDemo.addEventListener("click", () => {
         if (!confirm("Restaurar os lotes de exemplo? Isso substituirá os dados atuais.")) return;
         items = DADOS_EXEMPLO.map(normalizeItem);
+        extra = { cadastros: [], baixas: [], ordens: [] };
+        items.forEach((it) => ensureCadastro(it.tipo, it.cultivar));
         rebuildMap();
         resetForm();
         persistNow();
@@ -2456,8 +2610,196 @@ Digite a quantidade a dar baixa:`,
         showToast("Dados de exemplo restaurados.");
       });
 
+      // ===== Lógica das novas abas =====
+      const $ = (id) => document.getElementById(id);
+
+      function ensureCadastro(tipo, cultivar) {
+        if (!tipo || !cultivar) return;
+        if (!extra.cadastros.some((c) => c.tipo === tipo && c.cultivar === cultivar)) {
+          extra.cadastros.push({ id: uid("cad"), tipo, cultivar });
+        }
+      }
+      function loadExtra() {
+        try {
+          const p = JSON.parse(localStorage.getItem(EXTRA_KEY) || "null");
+          if (p && typeof p === "object") {
+            extra = { cadastros: p.cadastros || [], baixas: p.baixas || [], ordens: p.ordens || [] };
+          }
+        } catch (e) {}
+        // migração: lotes existentes entram no cadastro
+        items.forEach((it) => ensureCadastro(it.tipo, it.cultivar));
+        persistExtra();
+      }
+      function tiposCadastrados() {
+        return [...new Set(extra.cadastros.map((c) => c.tipo))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+      }
+      function fillTipoSelect(sel) {
+        const tipos = tiposCadastrados();
+        el.tipoSemente.innerHTML = '<option value="">Selecione...</option>' + tipos.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+        el.tipoSemente.value = sel || "";
+      }
+      function fillCultivarSelect(tipo, sel) {
+        const cs = extra.cadastros.filter((c) => c.tipo === tipo).map((c) => c.cultivar).sort((a, b) => a.localeCompare(b, "pt-BR"));
+        el.cultivar.innerHTML = '<option value="">' + (tipo ? "Selecione..." : "Escolha a semente primeiro") + "</option>" + cs.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+        el.cultivar.value = sel || "";
+      }
+      el.tipoSemente.addEventListener("change", () => fillCultivarSelect(el.tipoSemente.value, ""));
+
+      function temMovimentacao(c) {
+        return items.some((it) => it.tipo === c.tipo && it.cultivar === c.cultivar) ||
+          extra.ordens.some((o) => o.tipo === c.tipo && o.cultivar === c.cultivar);
+      }
+      function renderCadastro() {
+        $("cadTiposList").innerHTML = tiposCadastrados().map((t) => `<option value="${escapeHtml(t)}"></option>`).join("");
+        const lista = [...extra.cadastros].sort((a, b) => (a.tipo + a.cultivar).localeCompare(b.tipo + b.cultivar, "pt-BR"));
+        $("cadBody").innerHTML = lista.length ? lista.map((c) => {
+          const mov = temMovimentacao(c);
+          return `<tr><td><strong>${escapeHtml(c.tipo)}</strong></td><td>${escapeHtml(c.cultivar)}</td>
+            <td>${mov ? '<span class="badge badge-neg">Com movimentação</span>' : '<span class="badge badge-high">Sem movimentação</span>'}</td>
+            <td class="no-print"><button type="button" class="btn btn-danger btn-sm btn-cad-del" data-id="${c.id}" ${mov ? 'disabled title="Tem movimentação, não pode excluir"' : ""}>Excluir</button></td></tr>`;
+        }).join("") : '<tr><td colspan="4" class="empty-state">Nenhuma semente/cultivar cadastrada.</td></tr>';
+      }
+      $("cadForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const tipo = $("cadTipo").value.trim();
+        const cultivar = $("cadCultivar").value.trim();
+        if (!tipo || !cultivar) return;
+        if (extra.cadastros.some((c) => c.tipo.toLowerCase() === tipo.toLowerCase() && c.cultivar.toLowerCase() === cultivar.toLowerCase())) {
+          showToast("Essa semente/cultivar já está cadastrada."); return;
+        }
+        extra.cadastros.push({ id: uid("cad"), tipo, cultivar });
+        persistNow(); renderAll(false);
+        $("cadCultivar").value = "";
+        showToast("Cadastrado!");
+      });
+      $("cadBody").addEventListener("click", (e) => {
+        const b = e.target.closest(".btn-cad-del"); if (!b) return;
+        const c = extra.cadastros.find((x) => x.id === b.dataset.id);
+        if (!c || temMovimentacao(c)) { showToast("Não pode excluir: tem movimentação."); return; }
+        if (!confirm(`Excluir ${c.tipo} — ${c.cultivar}?`)) return;
+        extra.cadastros = extra.cadastros.filter((x) => x.id !== c.id);
+        persistNow(); renderAll(false); showToast("Excluído.");
+      });
+
+      // ---- Baixa
+      function lotesVenda() { return items.filter((it) => VENDA.includes(it.categoria)); }
+      function fillBaixaLote() {
+        const cur = $("bxLote").value;
+        $("bxLote").innerHTML = '<option value="">Selecione...</option>' + lotesVenda().map((it) =>
+          `<option value="${escapeHtml(it.id)}">${escapeHtml(it.lote)} — ${escapeHtml(it.cultivar)} (saldo ${formatQty(getSaldo(it))} ${escapeHtml(it.unidade)})</option>`).join("");
+        $("bxLote").value = items.some((i) => i.id === cur) ? cur : "";
+        updateBaixaInfo();
+      }
+      function updateBaixaInfo() {
+        const it = itemMap.get($("bxLote").value);
+        $("bxInfo").value = it ? `${catLabel(it.categoria)} — ${it.tipo} / ${it.cultivar}` : "";
+        $("bxHint").textContent = it ? `Saldo disponível: ${formatQty(getSaldo(it))} ${it.unidade}` : "Escolha o lote para ver a categoria e a cultivar.";
+      }
+      $("bxLote").addEventListener("change", updateBaixaInfo);
+      function renderBaixa() {
+        fillBaixaLote();
+        if (!$("bxData").value) $("bxData").value = hoje();
+        const lista = [...extra.baixas].sort((a, b) => (b.data || "").localeCompare(a.data || ""));
+        $("bxBody").innerHTML = lista.length ? lista.map((b) => {
+          const it = itemMap.get(b.loteId);
+          return `<tr><td>${fmtData(b.data)}</td><td>${escapeHtml(b.romaneio)}</td><td><code>${escapeHtml(it ? it.lote : b.lote)}</code></td>
+            <td>${escapeHtml(catLabel(it ? it.categoria : b.categoria))}</td><td>${escapeHtml(it ? it.cultivar : b.cultivar)}</td>
+            <td class="num">${formatQty(b.qtd)} ${escapeHtml(it ? it.unidade : "")}</td>
+            <td class="no-print"><button type="button" class="btn btn-secondary btn-sm btn-bx-del" data-id="${b.id}">Estornar</button></td></tr>`;
+        }).join("") : '<tr><td colspan="7" class="empty-state">Nenhuma baixa registrada.</td></tr>';
+      }
+      $("bxForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const it = itemMap.get($("bxLote").value);
+        const qtd = num($("bxQtd").value, 0);
+        const romaneio = $("bxRomaneio").value.trim();
+        if (!it || !VENDA.includes(it.categoria)) { showToast("Escolha um lote Convencional, Revestida/Grafitada ou Grafitada."); return; }
+        if (!romaneio || qtd <= 0) { showToast("Informe romaneio e quantidade maior que zero."); return; }
+        if (qtd > getSaldo(it) + 1e-9) { showToast(`Quantidade maior que o saldo (${formatQty(getSaldo(it))}).`); return; }
+        extra.baixas.push({ id: uid("bx"), romaneio, loteId: it.id, lote: it.lote, categoria: it.categoria, cultivar: it.cultivar, qtd, data: $("bxData").value || hoje() });
+        it.baixas = Math.round((num(it.baixas) + qtd) * 100) / 100;
+        it.conferido = getSaldo(it);
+        persistNow(); renderAll(false);
+        $("bxRomaneio").value = ""; $("bxQtd").value = "";
+        showToast("Baixa registrada.");
+      });
+      $("bxBody").addEventListener("click", (e) => {
+        const b = e.target.closest(".btn-bx-del"); if (!b) return;
+        const bx = extra.baixas.find((x) => x.id === b.dataset.id); if (!bx) return;
+        if (!confirm(`Estornar a baixa do romaneio ${bx.romaneio}?`)) return;
+        const it = itemMap.get(bx.loteId);
+        if (it) { it.baixas = Math.max(0, Math.round((num(it.baixas) - bx.qtd) * 100) / 100); it.conferido = getSaldo(it); }
+        extra.baixas = extra.baixas.filter((x) => x.id !== bx.id);
+        persistNow(); renderAll(false); showToast("Baixa estornada.");
+      });
+
+      // ---- Ordem de produção
+      function fillOpCultivar() {
+        const cur = $("opCultivar").value;
+        const lista = [...extra.cadastros].sort((a, b) => (a.tipo + a.cultivar).localeCompare(b.tipo + b.cultivar, "pt-BR"));
+        $("opCultivar").innerHTML = '<option value="">Selecione...</option>' + lista.map((c) => `<option value="${c.id}">${escapeHtml(c.tipo)} — ${escapeHtml(c.cultivar)}</option>`).join("");
+        $("opCultivar").value = extra.cadastros.some((c) => c.id === cur) ? cur : "";
+      }
+      function fillOpLoteOrigem() {
+        const cad = extra.cadastros.find((c) => c.id === $("opCultivar").value);
+        const cat = $("opTipoOrigem").value;
+        const cur = $("opLoteOrigem").value;
+        const lotes = cad ? items.filter((it) => it.tipo === cad.tipo && it.cultivar === cad.cultivar && it.categoria === cat && getSaldo(it) > 0) : [];
+        $("opLoteOrigem").innerHTML = (lotes.length ? '<option value="">Selecione...</option>' : '<option value="">Nenhum lote com saldo</option>') +
+          lotes.map((it) => `<option value="${escapeHtml(it.id)}">${escapeHtml(it.lote)} (saldo ${formatQty(getSaldo(it))} ${escapeHtml(it.unidade)})</option>`).join("");
+        $("opLoteOrigem").value = lotes.some((i) => i.id === cur) ? cur : "";
+      }
+      $("opCultivar").addEventListener("change", fillOpLoteOrigem);
+      $("opTipoOrigem").addEventListener("change", fillOpLoteOrigem);
+      function renderOrdem() {
+        fillOpCultivar(); fillOpLoteOrigem();
+        if (!$("opData").value) $("opData").value = hoje();
+        const lista = [...extra.ordens].reverse();
+        $("opBody").innerHTML = lista.length ? lista.map((o) => `<tr><td><strong>${escapeHtml(o.numero)}</strong></td><td>${fmtData(o.data)}</td>
+          <td>${escapeHtml(o.tipo)} — ${escapeHtml(o.cultivar)}</td><td>${escapeHtml(catLabel(o.origemCat))} • ${escapeHtml(o.loteOrigem)}</td>
+          <td class="num">${formatQty(o.qtdUsada)}</td><td><code>${escapeHtml(o.lote)}</code></td><td>${escapeHtml(catLabel(o.categoria))}</td>
+          <td class="num">${formatQty(o.qtdProduzida)}</td></tr>`).join("") : '<tr><td colspan="8" class="empty-state">Nenhuma ordem registrada.</td></tr>';
+      }
+      $("opForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const cad = extra.cadastros.find((c) => c.id === $("opCultivar").value);
+        const origem = itemMap.get($("opLoteOrigem").value);
+        const numero = $("opNumero").value.trim();
+        const lote = $("opLote").value.trim();
+        const usada = num($("opQtdUsada").value, 0);
+        const prod = num($("opQtdProduzida").value, 0);
+        const categoria = $("opCategoria").value;
+        if (!cad || !origem || !numero || !lote || usada <= 0 || prod <= 0) { showToast("Preencha todos os campos com valores maiores que zero."); return; }
+        if (extra.ordens.some((o) => o.numero.toLowerCase() === numero.toLowerCase())) { showToast("Já existe uma ordem com esse número."); return; }
+        if (items.some((it) => it.lote.toLowerCase() === lote.toLowerCase() && it.categoria === categoria && it.cultivar === cad.cultivar)) { showToast("Já existe um lote com esse número para esta cultivar e tipo."); return; }
+        if (usada > getSaldo(origem) + 1e-9) { showToast(`Quantidade usada maior que o saldo do lote de origem (${formatQty(getSaldo(origem))}).`); return; }
+        const novo = {
+          id: uid("seed"), tipo: cad.tipo, cultivar: cad.cultivar, lote, unidade: origem.unidade,
+          estoque: prod, baixas: 0, conferido: prod, categoria, pureza: origem.pureza, tz: origem.tz,
+          obs: `Ordem de produção ${numero} • origem: lote ${origem.lote} (${catLabel(origem.categoria)})`
+        };
+        origem.baixas = Math.round((num(origem.baixas) + usada) * 100) / 100;
+        origem.conferido = getSaldo(origem);
+        items.unshift(novo);
+        extra.ordens.push({ id: uid("op"), numero, data: $("opData").value || hoje(), tipo: cad.tipo, cultivar: cad.cultivar,
+          origemCat: origem.categoria, loteOrigemId: origem.id, loteOrigem: origem.lote, qtdUsada: usada,
+          loteId: novo.id, lote, categoria, qtdProduzida: prod });
+        rebuildMap(); persistNow(); renderAll(false);
+        ["opNumero", "opLote", "opQtdUsada", "opQtdProduzida"].forEach((i) => ($(i).value = ""));
+        showToast(`Lote ${lote} gerado pela ordem ${numero}.`);
+      });
+
+      function renderExtras() { renderCadastro(); renderBaixa(); renderOrdem(); if (!el.editId.value) { const t = el.tipoSemente.value, c = el.cultivar.value; fillTipoSelect(t); fillCultivarSelect(el.tipoSemente.value, c); } }
+
+      // PWA
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+      }
+
       // Inicialização
       loadInitialData();
+      loadExtra();
+      rebuildMap();
       updateFormSaldoPreview();
       renderAll(true);
     })();
